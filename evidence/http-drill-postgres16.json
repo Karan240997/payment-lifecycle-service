@@ -1,0 +1,35 @@
+{
+  "before_capture_finalization": {
+    "finalized": 1,
+    "inboxEffects": 0,
+    "ledgerLines": 0,
+    "pendingOutbox": 1,
+    "processorEffects": 2,
+    "unbalanced": 0
+  },
+  "capture_retry_kept_operation_id": true,
+  "final_audit": {
+    "finalized": 3,
+    "inboxEffects": 3,
+    "ledgerLines": 4,
+    "pendingOutbox": 0,
+    "processorEffects": 3,
+    "unbalanced": 0
+  },
+  "final_payment": {
+    "authorized": 12500,
+    "captureHeld": 0,
+    "captured": 9500,
+    "currency": "USD",
+    "paymentId": "checkout-17",
+    "refundHeld": 0,
+    "refunded": 2000
+  },
+  "process_restarts": 2,
+  "relay_after_restart": {
+    "ackDropped": false,
+    "acknowledged": 3,
+    "newEffects": 2
+  },
+  "scenario": "synthetic processor ambiguity and lost relay acknowledgment"
+}
