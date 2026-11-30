@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run a real HTTP/Java process-restart drill against a fresh temporary data store."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -13,7 +14,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 JAR = ROOT / "target/payment-lifecycle-service-0.1.0.jar"
 M = "/v1/merchants/demo-merchant"
-def main():
+def main(capture_cut):
     if not JAR.exists():
         raise SystemExit("Build the app first with mvn -q package")
     with socket.socket() as s:
@@ -70,18 +71,22 @@ def main():
         try:
             launch()
             authorize = transact("authorize", "auth-17", 12_500)
-            # Processor effect commits; API deliberately withholds local finalization.
-            uncertain = transact("capture", "capture-17", 9_500, "before-finalize", 202)
+            # Same durable reservation, with or without a committed processor effect.
+            uncertain = transact("capture", "capture-17", 9_500, capture_cut, 202)
             snapshot = call("/payments/checkout-17")
             assert (snapshot["captureHeld"], snapshot["captured"]) == (9500, 0), snapshot
             before = call("/demo/audit")
-            assert before["processorEffects"] == 2 and before["finalized"] == 1 and before["ledgerLines"] == 0, before
+            expected_effects = 1 if capture_cut == "before-processor" else 2
+            assert (before["processorEffects"], before["finalized"], before["ledgerLines"]) == (
+                expected_effects, 1, 0
+            ), before
             assert authorize["operationId"] != uncertain["operationId"]
             # Kill the real JVM with outstanding durable work; the restart uses the same disk DB.
             stop(hard=True)
             launch()
             polled = call(f"/operations/{uncertain['operationId']}")
             assert polled["state"] == "PENDING", polled
+            assert call("/demo/audit") == before, "poll must not dispatch or finalize work"
             recovered = transact("capture", "capture-17", 9_500)
             assert recovered["operationId"] == uncertain["operationId"] and recovered["state"] == "SUCCEEDED"
             transact("capture", "capture-17", 9_000, status=409)
@@ -99,10 +104,13 @@ def main():
             final = call("/payments/checkout-17")
             assert (final["captured"], final["refunded"], final["captureHeld"], final["refundHeld"]) == (9500,2000,0,0)
             print(json.dumps({"scenario": "synthetic processor ambiguity and lost relay acknowledgment",
+                **({"capture_cut": capture_cut} if capture_cut == "before-processor" else {}),
                 "process_restarts": 2, "before_capture_finalization": before,
                 "capture_retry_kept_operation_id": True, "relay_after_restart": relay,
                 "final_audit": after, "final_payment": final}, indent=2, sort_keys=True))
         finally:
             stop()
 if __name__ == "__main__":
-    main()
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--capture-cut", choices=("before-finalize", "before-processor"), default="before-finalize")
+    main(cli.parse_args().capture_cut)

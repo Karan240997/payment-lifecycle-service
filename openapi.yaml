@@ -24,7 +24,7 @@ paths:
           schema: { type: string, minLength: 1, maxLength: 96, pattern: '^[A-Za-z0-9_.-]+$' }
         - name: X-Demo-Fault
           in: header
-          schema: { type: string, enum: [none, processor-reply-lost, before-finalize], default: none }
+          schema: { type: string, enum: [none, before-processor, processor-reply-lost, before-finalize], default: none }
       requestBody:
         required: true
         content:

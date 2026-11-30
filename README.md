@@ -29,6 +29,19 @@ Each arrow across database commits is an independent failure boundary. The
 processor and inbox implementations are intentionally local; this is not an
 end-to-end exactly-once or distributed settlement guarantee.
 
+## Incident drill: two identical 202s
+
+A capture returns `PENDING` both when a restart occurs **before dispatch** and
+when the processor **already committed** but local finalization did not. In
+both cases 9,500 minor units remain reserved and nothing is locally captured.
+A fresh key is not a recovery strategy: it can create a second effect at the
+processor. The same durable operation ID recovers both cases without guessing
+from the status code. Polling alone is read-only.
+
+The [side-by-side restart drill](docs/two-pending-states.md) shows both
+boundaries, the naive failure, and what external processor guarantees are still
+needed. GitHub Actions runs both variants.
+
 ## Run the two-minute walkthrough
 
 Requires JDK 21, Maven and Python 3. No accounts, real payment data or
