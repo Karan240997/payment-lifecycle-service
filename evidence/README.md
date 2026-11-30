@@ -19,3 +19,7 @@ the harness verifies the original ID is reused before recording that outcome.
 The processor and relay sink are simulations with independent transaction
 boundaries. The real artifacts are the JVM process, HTTP exchange, JDBC
 transactions, physical restarts, and database-side reconciliation.
+
+## Two-instance merchant-lock control
+
+[Raw measurements](two-instance-baseline.json) are from the [successful PostgreSQL CI run](https://github.com/Karan240997/payment-lifecycle-service/actions/runs/46385148548) at `cb473b4`. GitHub artifact `15359684698` had archive SHA-256 `4065a5dc7e2ad2bae095385459937d5feba22d1e9255fede1649cd776b19f442`. A four-logical-CPU hosted runner running PostgreSQL 16.16 processed 192 mixed capture/replay/refund requests at 57.59 requests/s. End-to-end client p95 was 392.012 ms and p99 was 443.752 ms. Nineteen samples observed lock waiters, with at most nine at once. In the separate failover and integrity checks, 100 same-key capture requests returned one ID, and killing one JVM left 198 finalized operations, zero unbalanced operations and zero pending outbox events after recovery. This is one synthetic control run. See [experiment design](../docs/two-instance-baseline.md) for the request mix and sampling limits.
