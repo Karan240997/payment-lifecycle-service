@@ -187,10 +187,23 @@ public class Lifecycle {
                 count("""
                 SELECT COUNT(*) FROM (
                   SELECT o.id FROM operations o LEFT JOIN ledger l ON o.id=l.operation_id
-                  WHERE o.operation_state='SUCCEEDED' AND o.kind IN ('capture','refund')
-                  GROUP BY o.id,o.currency
-                  HAVING COUNT(l.line)<>2 OR COALESCE(SUM(l.signed_minor),0)<>0 OR
-                         COUNT(CASE WHEN l.currency=o.currency THEN 1 END)<>2
+                  GROUP BY o.id,o.currency,o.kind,o.minor,o.operation_state
+                  HAVING (
+                    o.operation_state='SUCCEEDED' AND o.kind IN ('capture','refund')
+                    AND (
+                      COUNT(l.line)<>2 OR
+                      COUNT(CASE WHEN l.line=1 AND l.currency=o.currency
+                        AND l.account='PROCESSOR_CLEARING'
+                        AND l.signed_minor=CASE WHEN o.kind='capture' THEN o.minor ELSE -o.minor END
+                        THEN 1 END)<>1 OR
+                      COUNT(CASE WHEN l.line=2 AND l.currency=o.currency
+                        AND l.account='MERCHANT_PAYABLE'
+                        AND l.signed_minor=CASE WHEN o.kind='capture' THEN -o.minor ELSE o.minor END
+                        THEN 1 END)<>1
+                    )
+                  ) OR (
+                    (o.operation_state<>'SUCCEEDED' OR o.kind='authorize') AND COUNT(l.line)<>0
+                  )
                 ) bad
                 """),
                 count("SELECT COUNT(*) FROM outbox WHERE NOT acknowledged"),count("SELECT COUNT(*) FROM inbox")));

@@ -93,6 +93,36 @@ class LifecycleTest {
                 new Lifecycle.Intent(5L,"EUR"),"none")).status);
         assertEquals(0,api.state(M,"bind2").captured());
     }
+    @Test void balancedButWrongPostingAndPrematurePostingFailTheAudit() {
+        String payment="audit-projection";
+        post(payment,"authorize","audit-a",1_500);
+        var captured=post(payment,"capture","audit-c",600);
+        var refund=post(payment,"refund","audit-r",100,"before-finalize");
+        assertEquals(0,api.audit().unbalanced());
+        try {
+            db.update("UPDATE ledger SET signed_minor=signed_minor / 2 WHERE operation_id=?",
+                    captured.operationId());
+            assertEquals(1,api.audit().unbalanced());
+            db.update("UPDATE ledger SET signed_minor=signed_minor * 2 WHERE operation_id=?",
+                    captured.operationId());
+            db.update("UPDATE ledger SET account='UNRECOGNIZED' WHERE operation_id=? AND line=1",
+                    captured.operationId());
+            assertEquals(1,api.audit().unbalanced());
+            db.update("INSERT INTO ledger VALUES (?,?,?,?,?)",
+                    refund.operationId(),1,"USD","PROCESSOR_CLEARING",-100);
+            db.update("INSERT INTO ledger VALUES (?,?,?,?,?)",
+                    refund.operationId(),2,"USD","MERCHANT_PAYABLE",100);
+            assertEquals(2,api.audit().unbalanced());
+        } finally {
+            db.update("UPDATE ledger SET account='PROCESSOR_CLEARING', signed_minor=600 WHERE operation_id=? AND line=1",
+                    captured.operationId());
+            db.update("UPDATE ledger SET signed_minor=-600 WHERE operation_id=? AND line=2",
+                    captured.operationId());
+            db.update("DELETE FROM ledger WHERE operation_id=?",refund.operationId());
+        }
+        assertEquals("SUCCEEDED",api.recover(M,refund.operationId()).state());
+        assertEquals(0,api.audit().unbalanced());
+    }
     @Test void lostRelayAckReplaysWithoutSecondInboxEffect() {
         api.relay(M,false);
         post("relay","authorize","relay-a",1_000);

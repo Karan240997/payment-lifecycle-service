@@ -4,6 +4,31 @@
 before the service knew the result?** This synthetic Java 21/Spring Boot lab
 demonstrates how to preserve one financial effect across timeouts and restarts.
 
+## Design decision and evidence
+
+Use a durable operation ID and split reservation, simulated processor commit,
+and local finalization into separate transactions. A merchant-level database
+lock protects the budget across JVMs. It trades independent-payment concurrency
+for an auditable correctness baseline: **a timeout is not a decline, and a
+retry is not a new intent**.
+
+| Invariant | Evidence to inspect |
+| --- | --- |
+| 100 concurrent same-key capture attempts resolve to one operation and processor effect. | [Concurrent tests](src/test/java/portfolio/payments/LifecycleTest.java) and [two-JVM experiment](docs/two-instance-baseline.md) |
+| The capture/refund budget includes outstanding reservations, not just finalized amounts. | [Competing-key and pending recovery tests](src/test/java/portfolio/payments/LifecycleTest.java) |
+| A successful capture/refund must post the exact accounts, signed amounts and currency. Pending operations and authorizations must remain unposted. | [Accounting regression](src/test/java/portfolio/payments/LifecycleTest.java) deliberately introduces zero-sum but incorrect entries and verifies the audit rejects them. |
+| An acknowledgement loss can redeliver, but one event ID yields one inbox effect. | [Restart drill and raw local results](evidence/README.md) |
+
+```text
+Merchant retry ──> reserve intent + budget ──> commit simulated processor effect
+   status poll <── PENDING / SUCCEEDED        └──> finalize + ledger + outbox
+                                                           └──> relay + inbox
+```
+
+Each arrow across database commits is an independent failure boundary. The
+processor and inbox implementations are intentionally local; this is not an
+end-to-end exactly-once or distributed settlement guarantee.
+
 ## Run the two-minute walkthrough
 
 Requires JDK 21, Maven and Python 3. No accounts, real payment data or
@@ -54,6 +79,21 @@ For the click-through local console, run `mvn -q package`, then
 `http://127.0.0.1:8080/`. There is no login because this is an intentionally
 local, invented checkout. The terminal drill handles the process restarts;
 the console exercises the same API's pending, poll and retry states.
+
+## Operational review
+
+Start with the [recovery runbook](docs/recovery-runbook.md): follow the status
+URI for a pending operation, keep the original key across retries, and verify
+the monetary projection and outbox state after recovery. Observability and
+escalation rules there are production design proposals, not lab SLOs. The
+`unbalanced` audit field also catches a zero-sum posting with the wrong
+accounts, currency, amount or status; zero sum is necessary, not sufficient.
+
+For a scale candidate, retain the existing coarse-locked measurements as a
+control. Narrow locking only with an explicit acquisition order for the
+idempotency key and payment row, then rerun the same two-instance workload
+with a hot-payment case and a bounded deadlock-retry budget. Require the same
+outcomes after process death before comparing p95/p99 or lock waits.
 
 ### Two-instance PostgreSQL baseline
 
