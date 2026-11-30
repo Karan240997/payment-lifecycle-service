@@ -83,6 +83,26 @@ class LifecycleTest {
         assertEquals(1300,api.state(M,p).captured());
         assertEquals(0,api.state(M,p).captureHeld());
     }
+    @Test void preDispatchLossRequiresRecoveryWithoutChangingIntent() {
+        String p="not-dispatched";
+        post(p,"authorize","predispatch-a",1_000);
+        var pending=post(p,"capture","predispatch-c",900,"before-processor");
+        assertEquals("PENDING",pending.state());
+        assertEquals(900,api.state(M,p).captureHeld());
+        assertEquals(0,effects(pending.operationId()));
+        assertEquals(pending,api.poll(M,pending.operationId()));
+        assertEquals(0,effects(pending.operationId()));
+        assertEquals(409,assertThrows(Lifecycle.Rejected.class,
+                ()->post(p,"capture","predispatch-another",900)).status);
+        var recovered=api.recover(M,pending.operationId());
+        assertEquals("SUCCEEDED",recovered.state());
+        assertEquals(pending.operationId(),recovered.operationId());
+        assertEquals(recovered,api.recover(M,pending.operationId()));
+        assertEquals(1,effects(pending.operationId()));
+        assertEquals(2,ledger(pending.operationId()));
+        assertEquals(900,api.state(M,p).captured());
+        assertEquals(0,api.state(M,p).captureHeld());
+    }
     @Test void idempotencyKeyBindsPayloadIncludingPayment() {
         post("bind1","authorize","bind-a1",1_200);
         post("bind2","authorize","bind-a2",1_200);

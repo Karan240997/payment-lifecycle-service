@@ -13,6 +13,8 @@ jobs:
           java-version: '21'
           cache: maven
       - run: ./scripts/demo.sh
+      - name: Replay a crash after reservation but before processor dispatch
+        run: python3 scripts/drill.py --capture-cut before-processor
       - name: Run two application instances against PostgreSQL 16
         shell: bash
         run: |

@@ -67,7 +67,7 @@ public class Lifecycle {
         token(merchant,48); token(payment,48); token(key,96);
         if (!List.of("authorize","capture","refund").contains(kind))
             throw new Rejected(404,"unknown operation");
-        if (!List.of("none","processor-reply-lost","before-finalize").contains(fault))
+        if (!List.of("none","before-processor","processor-reply-lost","before-finalize").contains(fault))
             throw new Rejected(400,"unknown write fault");
         if (intent==null || intent.amountMinor()==null || intent.amountMinor()<=0 ||
                 intent.amountMinor()>1_000_000_000_000L || intent.currency()==null ||
@@ -111,6 +111,8 @@ public class Lifecycle {
     }
 
     private Result finish(Op op,String fault) {
+        // The reservation committed; this cut models a JVM dying before the outbound call.
+        if (fault.equals("before-processor")) return result(op);
         // No application transaction spans the processor call. Simulator is a separate commit boundary.
         tx.executeWithoutResult(st -> {
             lock(op.merchant());
