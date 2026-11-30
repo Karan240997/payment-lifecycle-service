@@ -2,7 +2,12 @@
 # Requires an already-built jar and native PostgreSQL tools on PATH, or PG_BIN.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BIN="${PG_BIN:-$(dirname "$(command -v pg_ctl)")}"
+case "${1:-}" in
+  "") runner=scripts/drill.py ;;
+  --two-instance) runner=scripts/two_instance.py ;;
+  *) echo "Usage: $0 [--two-instance]" >&2; exit 2 ;;
+esac
+BIN="${PG_BIN:-$(pg_config --bindir)}"
 DIR=$(mktemp -d)
 cleanup() {
   "$BIN/pg_ctl" -D "$DIR/store" -m immediate stop >/dev/null 2>&1 || true
@@ -21,4 +26,5 @@ PY
 export SPRING_DATASOURCE_URL="jdbc:postgresql://127.0.0.1:$PORT/postgres"
 export SPRING_DATASOURCE_USERNAME=demo
 export SPRING_DATASOURCE_PASSWORD=
-python3 scripts/drill.py
+export PGHOST=127.0.0.1 PGPORT="$PORT" PGUSER=demo PGDATABASE=postgres PSQL_BIN="$BIN/psql"
+python3 "$runner"

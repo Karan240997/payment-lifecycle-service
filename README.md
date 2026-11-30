@@ -54,3 +54,9 @@ For the click-through local console, run `mvn -q package`, then
 `http://127.0.0.1:8080/`. There is no login because this is an intentionally
 local, invented checkout. The terminal drill handles the process restarts;
 the console exercises the same API's pending, poll and retry states.
+
+### Two-instance PostgreSQL baseline
+
+Run `mvn -q package` and then `PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --two-instance > baseline.json` under a non-root account with Python 3 and PostgreSQL available. GitHub Actions runs this drill and uploads the resulting JSON as `two-instance-postgres-baseline`.
+
+The harness starts two Spring Boot JVMs against the same PostgreSQL database and one synthetic merchant. It prepares 64 authorizations, then times 128 capture submissions and 64 refunds with 16 client threads. The report includes client-side throughput, p95/p99, each individual latency and sampled counts of PostgreSQL sessions waiting on locks. Read the sampling caveat and baseline decision in [the concurrency experiment](docs/two-instance-baseline.md).

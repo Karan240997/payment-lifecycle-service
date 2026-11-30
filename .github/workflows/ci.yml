@@ -13,3 +13,17 @@ jobs:
           java-version: '21'
           cache: maven
       - run: ./scripts/demo.sh
+      - name: Run two application instances against PostgreSQL 16
+        shell: bash
+        run: |
+          if [[ ! -x /usr/lib/postgresql/16/bin/initdb ]]; then
+            sudo apt-get update -q
+            sudo apt-get install -y postgresql-16
+          fi
+          PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --two-instance > two-instance-baseline.json
+      - name: Preserve measured workload, timings and integrity checks
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-instance-postgres-baseline
+          path: two-instance-baseline.json
+          if-no-files-found: error
