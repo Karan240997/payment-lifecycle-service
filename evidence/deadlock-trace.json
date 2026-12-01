@@ -1,0 +1,17 @@
+{
+  "trace": {
+    "operation_id": "905c3888-d1ce-46fa-8f11-a3897822b29b",
+    "observed_wait_before_cycle": "Lock/transactionid",
+    "database_deadlocks_before": 0,
+    "database_deadlocks_after": 1,
+    "api_final_state": "SUCCEEDED",
+    "input_cents": 100,
+    "extra_ledger_lines": 2
+  },
+  "database_deadlocks": 1,
+  "client_submissions_before_success": 1,
+  "operation_id_preserved_on_replay": true,
+  "extra_processor_effects": 1,
+  "extra_ledger_lines": 2,
+  "unbalanced_after_retry": 0
+}

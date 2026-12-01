@@ -15,3 +15,20 @@ After timings and the original correctness audit, a test-only psql transaction l
 ## Deployment decision
 
 Keep the candidate opt-in while reviewing repeatability across workloads. A one-merchant test on a hosted runner measures fixture behavior. It cannot establish external processor latency, production throughput or a safe retention period for idempotency guards.
+
+## Measured decision for issue #1
+
+Five pairs on a four-logical-CPU GitHub-hosted runner used PostgreSQL 16.16 and OpenJDK 21.0.13.1. The 10 trials generated 3,840 timed HTTP requests. The table shows medians of the five run-level measurements for each strategy. Waiters is the median of each run's largest sampled number of PostgreSQL sessions waiting on a lock.
+
+| Profile | Locking | Requests/s | p95 ms | p99 ms | Waiters |
+|---|---|---:|---:|---:|---:|
+| One merchant, 64 payments | Merchant | 53.17 | 404.17 | 474.43 | 11 |
+| One merchant, 64 payments | Payment | 53.28 | 394.50 | 468.42 | 1 |
+| One merchant, one payment | Merchant | 53.61 | 404.80 | 477.74 | 7 |
+| One merchant, one payment | Payment | 53.36 | 384.16 | 453.35 | 3 |
+
+The candidate had fewer peak waiters in all ten within-pair profile comparisons. Its throughput was higher in two of five pairs on independent payments and two of five on the single hot payment. Overall median throughput differed by less than 1% in both profiles. Keep the merchant lock as default. The more complex candidate stays available for follow-up tests with higher client concurrency, longer windows and representative processor latency.
+
+Each trial returned one operation ID for 100 concurrent same-key captures and one success plus one conflict in each competing capture/refund race. After losing a processor acknowledgment and killing one service, every trial finished with 327 local completions, 327 external simulator effects, 327 inbox effects, 520 ledger lines, zero invalid ledger operations and zero pending outbox events. All five candidate trials independently produced one genuine PostgreSQL deadlock and one successful one-dollar capture, with one processor effect and two postings. These five extra drills run after the common audit.
+
+[Complete raw timings and per-trial traces](../evidence/lock-comparison.json) · [Example deadlock trace](../evidence/deadlock-trace.json) · [Paired CI run](https://github.com/Karan240997/payment-lifecycle-service/actions/runs/46580442644)
