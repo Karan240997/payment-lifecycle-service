@@ -2,6 +2,7 @@
 """Measure the existing merchant lock with two real HTTP services and one disposable PostgreSQL."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
+import deadlock_drill
 import json
 import math
 import os
@@ -76,7 +77,8 @@ def service(log_dir, name):
     env["SPRING_DATASOURCE_URL"] += "?ApplicationName=payment-drill-" + name
     log = log_dir / (name + ".log")
     with log.open("w") as output:
-        proc = subprocess.Popen(["java", "-jar", str(JAR), f"--server.port={port}"], env=env, cwd=log_dir,
+        proc = subprocess.Popen(["java", "-jar", str(JAR), f"--server.port={port}",
+                                 "--payments.lock-mode="+env.get("PAYMENTS_LOCK_MODE","MERCHANT")], env=env, cwd=log_dir,
                                 stdout=output, stderr=subprocess.STDOUT)
         try:
             deadline = time.monotonic() + 70
@@ -112,16 +114,21 @@ def sample_locks(stop, samples, errors):
         errors.append(str(exc))
 
 
-def measure(ports):
-    for i in range(PAYMENTS):
-        expect(write(ports[i % 2], f"bench-{i}", "authorize", f"ba-{i}", 1000))
+def measure(ports,hot_payment=False):
+    if hot_payment:
+        expect(write(ports[0], "bench-hot", "authorize", "hot-auth", 1000*PAYMENTS))
+    else:
+        for i in range(PAYMENTS):
+            expect(write(ports[i % 2], f"bench-{i}", "authorize", f"ba-{i}", 1000))
     started = time.monotonic_ns()
     latencies = []
     outcomes = []
     def timed(item):
         port, i, kind, prefix, cents = item
         tick = time.monotonic_ns()
-        op = expect(write(port, f"bench-{i}", kind, f"{prefix}-{i}", cents))
+        payment = "bench-hot" if hot_payment else f"bench-{i}"
+        key = f"hot-{prefix}-{i}" if hot_payment else f"{prefix}-{i}"
+        op = expect(write(port,payment,kind,key,cents))
         return op["operationId"], (time.monotonic_ns() - tick) / 1e6
 
     samples, errors = [], []
@@ -143,7 +150,11 @@ def measure(ports):
         sampler.join()
     require(not errors and samples, errors or "no PostgreSQL samples")
     require(len(set(outcomes)) == PAYMENTS * 2, "unexpected unique operation count")
-    return {"payments":PAYMENTS, "workers":WORKERS, "requests":len(outcomes),
+    if hot_payment:
+        state=expect(send(ports[1],"/payments/bench-hot"))
+        require((state["captured"],state["refunded"],state["captureHeld"],state["refundHeld"]) ==
+                (600*PAYMENTS,100*PAYMENTS,0,0),state)
+    return {"payments":1 if hot_payment else PAYMENTS, "workers":WORKERS, "requests":len(outcomes),
             "distinct_operations":len(set(outcomes)), "elapsed_seconds":round(elapsed,4),
             "requests_per_second":round(len(outcomes)/elapsed,2),
             "p95_client_ms":round(quantile(latencies,.95),3), "p99_client_ms":round(quantile(latencies,.99),3),
@@ -172,7 +183,7 @@ def races(ports):
             "distinct_key_capture_statuses":[200,409], "distinct_key_refund_statuses":[200,409]}
 
 
-def recover_and_drain(a,b,process_a):
+def recover_and_drain(a,b,process_a,with_hot):
     p = "lost-outcome"
     expect(write(a,p,"authorize","lost-a",1000))
     pending = expect(write(a,p,"capture","lost-c",600,"processor-reply-lost"),202)
@@ -183,12 +194,13 @@ def recover_and_drain(a,b,process_a):
     require(retry["operationId"] == pending["operationId"] and retry["state"] == "SUCCEEDED",retry)
     drop = expect(send(b,"/demo/relay?loseAck=true","POST"))
     require(drop == {"ackDropped":True,"newEffects":1,"acknowledged":0},drop)
-    for _ in range(math.ceil((3*PAYMENTS+6)/100) + 1):
+    final = PAYMENTS*3 + 6 + (PAYMENTS*2+1 if with_hot else 0)
+    for _ in range(math.ceil(final/100) + 1):
         if expect(send(b,"/demo/relay","POST"))["acknowledged"] == 0:
             break
     audit = expect(send(b,"/demo/audit"))
-    final = PAYMENTS*3 + 6
-    expected = {"processorEffects":final,"finalized":final,"ledgerLines":PAYMENTS*4+8,
+    ledger_lines=PAYMENTS*4+8 + (PAYMENTS*4 if with_hot else 0)
+    expected = {"processorEffects":final,"finalized":final,"ledgerLines":ledger_lines,
                 "unbalanced":0,"pendingOutbox":0,"inboxEffects":final}
     require(audit == expected,(audit,expected))
     return audit
@@ -205,14 +217,21 @@ def main():
         b, second = stack.enter_context(service(log_dir,"b"))
         require(a != b and first.pid != second.pid,"need two distinct services")
         require(expect(send(a,"/demo/audit"))["finalized"] == 0,"fresh fixture required")
-        report = {"locking_strategy":"existing merchant row FOR UPDATE",
+        report = {"locking_strategy":os.environ.get("PAYMENTS_LOCK_MODE","MERCHANT"),
                   "environment":{"platform":platform.platform(), "logical_cpus":os.cpu_count(),
                                  "postgres":sql("SHOW server_version"), "java":subprocess.check_output(
                                      ["java","-version"],stderr=subprocess.STDOUT,text=True).splitlines()[0]},
                   "workload":"one merchant; two identical captures per payment, then one refund; no artificial processor delay"}
+        with_hot = os.environ.get("COMPARE_BOTH_PROFILES") == "1"
+        if with_hot and os.environ.get("HOT_PROFILE_FIRST") == "1":
+            report["hot_payment"] = measure([a,b],hot_payment=True)
         report["baseline"] = measure([a,b])
+        if with_hot and "hot_payment" not in report:
+            report["hot_payment"] = measure([a,b],hot_payment=True)
         report["cross_instance_races"] = races([a,b])
-        report["after_killing_first_instance"] = recover_and_drain(a,b,first)
+        report["after_killing_first_instance"] = recover_and_drain(a,b,first,with_hot)
+        if report["locking_strategy"] == "PAYMENT":
+            report["deadlock_retry"] = deadlock_drill.exercise(b,sql,write,expect,send)
         print(json.dumps(report,indent=2))
 
 

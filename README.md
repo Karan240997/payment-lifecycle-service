@@ -113,3 +113,7 @@ outcomes after process death before comparing p95/p99 or lock waits.
 Run `mvn -q package` and then `PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --two-instance > baseline.json` under a non-root account with Python 3 and PostgreSQL available. GitHub Actions runs this drill and uploads the resulting JSON as `two-instance-postgres-baseline`.
 
 The harness starts two Spring Boot JVMs against the same PostgreSQL database and one synthetic merchant. It prepares 64 authorizations, then times 128 capture submissions and 64 refunds with 16 client threads. The report includes client-side throughput, p95/p99, each individual latency and sampled counts of PostgreSQL sessions waiting on locks. Read the sampling caveat and baseline decision in [the concurrency experiment](docs/two-instance-baseline.md).
+
+### Payment-row locking experiment
+
+An opt-in PostgreSQL candidate acquires the merchant-scoped idempotency guard and payment row in order. The default remains the original merchant lock. Run `mvn -q package`, then `PG_BIN=/path/to/postgres/bin python3 scripts/compare_locks.py > lock-comparison.json` as a non-root user. The runner executes five paired trials with alternating strategy order and separate 192-request profiles for one hot merchant and one hot payment on fresh databases. Each candidate trial also induces a real PostgreSQL deadlock and verifies that the original client receives one successful capture. See [the design and decision](docs/payment-lock-comparison.md).

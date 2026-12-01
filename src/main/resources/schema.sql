@@ -1,5 +1,9 @@
 CREATE TABLE IF NOT EXISTS merchants (id VARCHAR(48) PRIMARY KEY);
 INSERT INTO merchants(id) SELECT 'demo-merchant' WHERE NOT EXISTS (SELECT 1 FROM merchants WHERE id='demo-merchant');
+CREATE TABLE IF NOT EXISTS payment_intent_locks (
+  merchant VARCHAR(48) NOT NULL REFERENCES merchants(id), kind VARCHAR(16) NOT NULL, idem_key VARCHAR(96) NOT NULL,
+  PRIMARY KEY (merchant,kind,idem_key)
+);
 CREATE TABLE IF NOT EXISTS payments (
   merchant VARCHAR(48) NOT NULL REFERENCES merchants(id), id VARCHAR(48) NOT NULL,
   currency CHAR(3) NOT NULL CHECK (currency IN ('USD','EUR')),

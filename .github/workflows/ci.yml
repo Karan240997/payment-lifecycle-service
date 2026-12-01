@@ -15,17 +15,24 @@ jobs:
       - run: ./scripts/demo.sh
       - name: Replay a crash after reservation but before processor dispatch
         run: python3 scripts/drill.py --capture-cut before-processor
-      - name: Run two application instances against PostgreSQL 16
+      - name: Compare both locking strategies across two PostgreSQL-backed instances
         shell: bash
         run: |
           if [[ ! -x /usr/lib/postgresql/16/bin/initdb ]]; then
             sudo apt-get update -q
             sudo apt-get install -y postgresql-16
           fi
-          PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --two-instance > two-instance-baseline.json
+          PG_BIN=/usr/lib/postgresql/16/bin python3 scripts/compare_locks.py > lock-comparison.json
+          python3 -c "import json; r=json.load(open('lock-comparison.json')); print(json.dumps(r['trials'][0]))" > two-instance-baseline.json
       - name: Preserve measured workload, timings and integrity checks
         uses: actions/upload-artifact@v4
         with:
           name: two-instance-postgres-baseline
           path: two-instance-baseline.json
+          if-no-files-found: error
+      - name: Preserve paired lock comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: postgres-payment-lock-comparison
+          path: lock-comparison.json
           if-no-files-found: error

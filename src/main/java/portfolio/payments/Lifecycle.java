@@ -2,14 +2,18 @@ package portfolio.payments;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.sql.SQLException;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
@@ -31,14 +35,44 @@ public class Lifecycle {
     private static final String FIELDS = "id, merchant, payment, kind, fingerprint, currency, minor, operation_state";
     private final JdbcTemplate db;
     private final TransactionTemplate tx;
+    enum LockMode { MERCHANT, PAYMENT }
+    private final LockMode mode;
 
-    Lifecycle(JdbcTemplate db, PlatformTransactionManager tx) {
+    Lifecycle(JdbcTemplate db, PlatformTransactionManager tx,
+              @Value("${payments.lock-mode:MERCHANT}") LockMode mode) {
+        this.mode=mode;
         this.db=db;
         this.tx=new TransactionTemplate(tx);
     }
     void lock(String merchant) {
-        if (db.queryForList("SELECT id FROM merchants WHERE id=? FOR UPDATE",String.class,merchant).isEmpty())
+        // KEY SHARE permits other candidate writers and conflicts with the old exclusive merchant lock.
+        String clause=mode==LockMode.PAYMENT ? " FOR KEY SHARE" : " FOR UPDATE";
+        if (db.queryForList("SELECT id FROM merchants WHERE id=?"+clause,String.class,merchant).isEmpty())
             throw new Rejected(404, "unknown merchant");
+    }
+    private void lockIntent(String merchant,String kind,String key) {
+        db.update("""
+            INSERT INTO payment_intent_locks(merchant,kind,idem_key) VALUES (?,?,?)
+            ON CONFLICT (merchant,kind,idem_key) DO NOTHING
+            """,merchant,kind,key);
+        db.queryForObject("""
+            SELECT idem_key FROM payment_intent_locks WHERE merchant=? AND kind=? AND idem_key=? FOR UPDATE
+            """,String.class,merchant,kind,key);
+    }
+    // Each retry starts a new DB transaction. The processor call is outside this callback.
+    private <T> T reserveWithRetry(TransactionCallback<T> work) {
+        for (int attempt=1; ; attempt++) {
+            try {
+                return tx.execute(work);
+            } catch (DataAccessException error) {
+                if (mode!=LockMode.PAYMENT || attempt>=3 || !isDeadlock(error)) throw error;
+            }
+        }
+    }
+    private static boolean isDeadlock(Throwable error) {
+        for (Throwable cause=error; cause!=null; cause=cause.getCause())
+            if (cause instanceof SQLException sql && "40P01".equals(sql.getSQLState())) return true;
+        return false;
     }
     static void token(String value,int length) {
         if (value==null || value.length()>length || !value.matches("[A-Za-z0-9_.-]+"))
@@ -74,8 +108,9 @@ public class Lifecycle {
                 !List.of("USD","EUR").contains(intent.currency()))
             throw new Rejected(400,"positive minor units (max 10^12) and USD or EUR required");
         String fp=digest(String.join("\n",merchant,payment,kind,intent.currency(),Long.toString(intent.amountMinor())));
-        Op op=tx.execute(st->{
+        Op op=reserveWithRetry(st->{
             lock(merchant);
+            if (mode==LockMode.PAYMENT) lockIntent(merchant,kind,key);
             List<Op> prior=ops("merchant=? AND kind=? AND idem_key=?",merchant,kind,key);
             if (!prior.isEmpty()) {
                 if (!prior.getFirst().fingerprint().equals(fp))
@@ -84,10 +119,19 @@ public class Lifecycle {
             }
             long amount=intent.amountMinor();
             if (kind.equals("authorize")) {
-                if (db.queryForObject("SELECT COUNT(*) FROM payments WHERE merchant=? AND id=?",Long.class,
-                        merchant,payment)>0) throw new Rejected(409,"payment already exists");
-                db.update("INSERT INTO payments(merchant,id,currency) VALUES (?,?,?)",merchant,payment,intent.currency());
+                if (mode==LockMode.PAYMENT) {
+                    int inserted=db.update("""
+                            INSERT INTO payments(merchant,id,currency) VALUES (?,?,?) ON CONFLICT (merchant,id) DO NOTHING
+                            """,merchant,payment,intent.currency());
+                    if (inserted==0) throw new Rejected(409,"payment already exists");
+                } else {
+                    if (db.queryForObject("SELECT COUNT(*) FROM payments WHERE merchant=? AND id=?",Long.class,
+                            merchant,payment)>0) throw new Rejected(409,"payment already exists");
+                    db.update("INSERT INTO payments(merchant,id,currency) VALUES (?,?,?)",merchant,payment,intent.currency());
+                }
             } else {
+                if (mode==LockMode.PAYMENT)
+                    db.queryForList("SELECT id FROM payments WHERE merchant=? AND id=? FOR UPDATE",String.class,merchant,payment);
                 State cur=state(merchant,payment);
                 if (!cur.currency().equals(intent.currency())) throw new Rejected(409,"currency mismatch");
                 if (kind.equals("capture")) {
@@ -116,6 +160,14 @@ public class Lifecycle {
         // No application transaction spans the processor call. Simulator is a separate commit boundary.
         tx.executeWithoutResult(st -> {
             lock(op.merchant());
+            if (mode==LockMode.PAYMENT) {
+                db.update("""
+                        INSERT INTO processor_effects(id,fingerprint,minor) VALUES (?,?,?) ON CONFLICT (id) DO NOTHING
+                        """,op.id(),op.fingerprint(),op.amount());
+                if (!op.fingerprint().equals(db.queryForObject("SELECT fingerprint FROM processor_effects WHERE id=?",String.class,op.id())))
+                    throw new IllegalStateException("processor intent mismatch");
+                return;
+            }
             List<String> prior=db.queryForList("SELECT fingerprint FROM processor_effects WHERE id=?",String.class,op.id());
             if (prior.isEmpty())
                 db.update("INSERT INTO processor_effects(id,fingerprint,minor) VALUES (?,?,?)",op.id(),op.fingerprint(),op.amount());
@@ -125,7 +177,8 @@ public class Lifecycle {
 
         return tx.execute(st -> {
             lock(op.merchant());
-            Op current=ops("id=? AND merchant=?",op.id(),op.merchant()).getFirst();
+            String filter=mode==LockMode.PAYMENT ? "id=? AND merchant=? FOR UPDATE" : "id=? AND merchant=?";
+            Op current=ops(filter,op.id(),op.merchant()).getFirst();
             if (current.state().equals("SUCCEEDED")) return result(current);
             long n=op.amount();
             switch (op.kind()) {
@@ -173,6 +226,8 @@ public class Lifecycle {
             // Independently committed sink. At-least-once delivery; event_id is the deduplication key.
             accepted+=tx.execute(st->{
                 lock(merchant);
+                if (mode==LockMode.PAYMENT) return db.update(
+                        "INSERT INTO inbox(event_id) VALUES (?) ON CONFLICT (event_id) DO NOTHING",id);
                 if (db.queryForObject("SELECT COUNT(*) FROM inbox WHERE event_id=?",Long.class,id)>0) return 0;
                 return db.update("INSERT INTO inbox(event_id) VALUES (?)",id);
             });
