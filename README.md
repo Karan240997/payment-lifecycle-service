@@ -117,3 +117,16 @@ The harness starts two Spring Boot JVMs against the same PostgreSQL database and
 ### Payment-row locking experiment
 
 An opt-in PostgreSQL candidate acquires the merchant-scoped idempotency guard and payment row in order. The default remains the original merchant lock. Run `mvn -q package`, then `PG_BIN=/path/to/postgres/bin python3 scripts/compare_locks.py > lock-comparison.json` as a non-root user. The runner executes five paired trials with alternating strategy order and separate 192-request profiles for one hot merchant and one hot payment on fresh databases. Each candidate trial also induces a real PostgreSQL deadlock and verifies that the original client receives one successful capture. See [the design and decision](docs/payment-lock-comparison.md).
+
+### Longer workload with a delayed processor
+
+The comparison also runs two counterbalanced pairs with 256 payment intents
+per profile and a fixed 20 ms response delay after the simulated processor
+commits and before local finalization. Each delayed trial times 768 requests on
+independent payments and 768 on one hot payment, with 16 client threads.
+Both profiles must preserve balances through duplicate requests and a JVM kill.
+The JSON artifact keeps this experiment under `delayed_processor` and preserves
+the original five-pair baseline at the top level. Compare strategies within a
+scenario. Size and delay both change between scenarios, so the difference
+between them cannot isolate either variable. This is synthetic fixed work on
+one host; the delay represents neither a real processor nor a network trace.
