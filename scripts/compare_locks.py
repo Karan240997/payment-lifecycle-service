@@ -7,6 +7,8 @@ import statistics
 import subprocess
 import sys
 
+from paired_screen import summarize
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -39,7 +41,8 @@ def main():
     report = compare(5, 64, 0)
     # Preserve the published baseline and alternate the strategy/profile order
     # in the delayed scenario using a new database and new processes each trial.
-    report["delayed_processor"] = compare(2, 256, 20)
+    report["delayed_processor"] = compare(6, 256, 20)
+    report["delayed_processor"]["paired_screen"] = summarize(report["delayed_processor"]["trials"])
     print(json.dumps(report, indent=2))
 
 

@@ -130,3 +130,13 @@ the original five-pair baseline at the top level. Compare strategies within a
 scenario. Size and delay both change between scenarios, so the difference
 between them cannot isolate either variable. This is synthetic fixed work on
 one host; the delay represents neither a real processor nor a network trace.
+
+## Repeatability of delayed-response gains
+
+The [six-pair protocol](https://github.com/Karan240997/payment-lifecycle-service/issues/3#issuecomment-7368354327) fixes a 20 ms simulated processor delay, 256 payments and 16 workers. Every fresh database runs both profiles and an exact ledger and recovery audit. Read `delayed_processor.paired_screen` in the CI comparison artifact for all within-pair throughput and p99 changes. A passing screen earns another rollout experiment. The default remains the merchant lock.
+
+```sh
+mvn -q package
+PG_BIN=/usr/lib/postgresql/16/bin python3 scripts/compare_locks.py > comparison.json
+python3 -c "import json; print(json.load(open('comparison.json'))['delayed_processor']['paired_screen'])"
+```
