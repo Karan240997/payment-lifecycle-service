@@ -1,5 +1,6 @@
 """Report within-pair effects for the frozen six-pair delayed-response experiment."""
 import math
+from fractions import Fraction
 from statistics import median
 
 PROFILES = ("baseline", "hot_payment")
@@ -8,7 +9,7 @@ PROFILES = ("baseline", "hot_payment")
 def relative(candidate, control):
     if not all(math.isfinite(v) and v > 0 for v in (candidate, control)):
         raise ValueError("latencies and rates must be finite and positive")
-    return 100 * (candidate / control - 1)
+    return float(100 * (Fraction(str(candidate)) / Fraction(str(control)) - 1))
 
 
 def summarize(trials):

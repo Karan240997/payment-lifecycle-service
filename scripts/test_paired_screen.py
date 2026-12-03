@@ -20,6 +20,13 @@ class ScreenTest(unittest.TestCase):
         self.assertEqual(summarize(list(reversed(runs))), summarize(runs))
         self.assertEqual(summarize(runs)["decision"], "test rollout")
 
+    def test_exact_five_percent_boundaries_pass(self):
+        runs = fixture()
+        for run in runs[1::2]:
+            for profile in ("hot_payment", "baseline"):
+                run[profile].update(requests_per_second=105, p99_client_ms=105)
+        self.assertEqual(summarize(runs)["decision"], "test rollout")
+
     def test_one_slow_profile_blocks_decision(self):
         runs = fixture()
         for run in runs[1::2]:
