@@ -161,17 +161,19 @@ public class Lifecycle {
         tx.executeWithoutResult(st -> {
             lock(op.merchant());
             if (mode==LockMode.PAYMENT) {
-                db.update("""
+                int inserted=db.update("""
                         INSERT INTO processor_effects(id,fingerprint,minor) VALUES (?,?,?) ON CONFLICT (id) DO NOTHING
                         """,op.id(),op.fingerprint(),op.amount());
-                if (!op.fingerprint().equals(db.queryForObject("SELECT fingerprint FROM processor_effects WHERE id=?",String.class,op.id())))
-                    throw new IllegalStateException("processor intent mismatch");
-                return;
+                if (inserted==1) return;
             }
-            List<String> prior=db.queryForList("SELECT fingerprint FROM processor_effects WHERE id=?",String.class,op.id());
-            if (prior.isEmpty())
+            record Receipt(String fingerprint,long amount) {}
+            List<Receipt> prior=db.query("SELECT fingerprint,minor FROM processor_effects WHERE id=?",
+                    (row,index)->new Receipt(row.getString("fingerprint"),row.getLong("minor")),op.id());
+            if (prior.isEmpty()) {
                 db.update("INSERT INTO processor_effects(id,fingerprint,minor) VALUES (?,?,?)",op.id(),op.fingerprint(),op.amount());
-            else if (!prior.getFirst().equals(op.fingerprint())) throw new IllegalStateException("processor intent mismatch");
+            } else if (!prior.getFirst().equals(new Receipt(op.fingerprint(),op.amount()))) {
+                throw new Rejected(502,"processor receipt differs from reserved intent; reconcile before retrying");
+            }
         });
         if (!fault.equals("none")) return result(op);
 
