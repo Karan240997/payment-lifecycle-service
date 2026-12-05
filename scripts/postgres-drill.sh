@@ -4,8 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in
   "") runner=scripts/drill.py ;;
+  --receipt-drift) runner=scripts/receipt_drift.py ;;
   --two-instance) runner=scripts/two_instance.py ;;
-  *) echo "Usage: $0 [--two-instance]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [--two-instance|--receipt-drift]" >&2; exit 2 ;;
 esac
 BIN="${PG_BIN:-$(pg_config --bindir)}"
 DIR=$(mktemp -d)

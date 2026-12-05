@@ -42,6 +42,8 @@ The [side-by-side restart drill](docs/two-pending-states.md) shows both
 boundaries, the naive failure, and what external processor guarantees are still
 needed. GitHub Actions runs both variants.
 
+The [processor receipt drift drill](docs/processor-receipt-drift.md) swaps the amounts on two pending captures while preserving their total and original request fingerprints. It exercises both explicit recovery and same-key retry.
+
 ## Run the two-minute walkthrough
 
 Requires JDK 21, Maven and Python 3. No accounts, real payment data or

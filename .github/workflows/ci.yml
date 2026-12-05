@@ -23,6 +23,9 @@ jobs:
             sudo apt-get update -q
             sudo apt-get install -y postgresql-16
           fi
+          for strategy in MERCHANT PAYMENT; do
+            PAYMENTS_LOCK_MODE="$strategy" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --receipt-drift
+          done
           PG_BIN=/usr/lib/postgresql/16/bin python3 scripts/compare_locks.py > lock-comparison.json
           python3 -c "import json; r=json.load(open('lock-comparison.json')); print(json.dumps(r['trials'][0]))" > two-instance-baseline.json
       - name: Preserve measured workload, timings and integrity checks
