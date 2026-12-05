@@ -17,7 +17,9 @@ from urllib import error, request
 
 ROOT = Path(__file__).resolve().parents[1]
 JAR = ROOT / "target/payment-lifecycle-service-0.1.0.jar"
-PAYMENTS, WORKERS = 64, 16
+PAYMENTS = int(os.environ.get("DRILL_PAYMENT_COUNT", "64"))
+DELAY_MS = int(os.environ.get("DRILL_PROCESSOR_DELAY_MS", "0"))
+WORKERS = 16
 OPS = "/v1/merchants/demo-merchant"
 
 
@@ -78,7 +80,8 @@ def service(log_dir, name):
     log = log_dir / (name + ".log")
     with log.open("w") as output:
         proc = subprocess.Popen(["java", "-jar", str(JAR), f"--server.port={port}",
-                                 "--payments.lock-mode="+env.get("PAYMENTS_LOCK_MODE","MERCHANT")], env=env, cwd=log_dir,
+                                 "--payments.lock-mode="+env.get("PAYMENTS_LOCK_MODE","MERCHANT"),
+                                 f"--payments.demo-processor-reply-delay-ms={DELAY_MS}"], env=env, cwd=log_dir,
                                 stdout=output, stderr=subprocess.STDOUT)
         try:
             deadline = time.monotonic() + 70
@@ -207,6 +210,7 @@ def recover_and_drain(a,b,process_a,with_hot):
 
 
 def main():
+    require(1 <= PAYMENTS <= 4096 and 0 <= DELAY_MS <= 1000, "invalid drill size or delay")
     url = os.environ.get("SPRING_DATASOURCE_URL","")
     require(url.startswith("jdbc:postgresql://127.0.0.1:") and "?" not in url,
             "Use scripts/postgres-drill.sh --two-instance with a fresh local database")
@@ -221,7 +225,9 @@ def main():
                   "environment":{"platform":platform.platform(), "logical_cpus":os.cpu_count(),
                                  "postgres":sql("SHOW server_version"), "java":subprocess.check_output(
                                      ["java","-version"],stderr=subprocess.STDOUT,text=True).splitlines()[0]},
-                  "workload":"one merchant; two identical captures per payment, then one refund; no artificial processor delay"}
+                  "workload":"one merchant; two identical captures per payment, then one refund; fixed processor reply delay"}
+        report["processor_reply_delay_ms"] = DELAY_MS
+        report["payment_count"] = PAYMENTS
         with_hot = os.environ.get("COMPARE_BOTH_PROFILES") == "1"
         if with_hot and os.environ.get("HOT_PROFILE_FIRST") == "1":
             report["hot_payment"] = measure([a,b],hot_payment=True)

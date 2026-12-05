@@ -37,9 +37,14 @@ public class Lifecycle {
     private final TransactionTemplate tx;
     enum LockMode { MERCHANT, PAYMENT }
     private final LockMode mode;
+    private final int processorReplyDelayMs;
 
     Lifecycle(JdbcTemplate db, PlatformTransactionManager tx,
-              @Value("${payments.lock-mode:MERCHANT}") LockMode mode) {
+              @Value("${payments.lock-mode:MERCHANT}") LockMode mode,
+              @Value("${payments.demo-processor-reply-delay-ms:0}") int processorReplyDelayMs) {
+        if (processorReplyDelayMs < 0 || processorReplyDelayMs > 1000)
+            throw new IllegalArgumentException("processor reply delay must be between 0 and 1000 ms");
+        this.processorReplyDelayMs = processorReplyDelayMs;
         this.mode=mode;
         this.db=db;
         this.tx=new TransactionTemplate(tx);
@@ -173,6 +178,16 @@ public class Lifecycle {
                 db.update("INSERT INTO processor_effects(id,fingerprint,minor) VALUES (?,?,?)",op.id(),op.fingerprint(),op.amount());
             else if (!prior.getFirst().equals(op.fingerprint())) throw new IllegalStateException("processor intent mismatch");
         });
+        // The simulated remote effect has committed. No DB connection or lock is held
+        // while the caller waits for the synthetic processor response.
+        if (processorReplyDelayMs > 0) {
+            try {
+                Thread.sleep(processorReplyDelayMs);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw new Rejected(503, "processor outcome pending; retry with the original key");
+            }
+        }
         if (!fault.equals("none")) return result(op);
 
         return tx.execute(st -> {
