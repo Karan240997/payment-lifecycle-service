@@ -122,7 +122,7 @@ An opt-in PostgreSQL candidate acquires the merchant-scoped idempotency guard an
 
 ### Longer workload with a delayed processor
 
-The comparison also runs two counterbalanced pairs with 256 payment intents
+The comparison also runs six counterbalanced pairs with 256 payment intents
 per profile and a fixed 20 ms response delay after the simulated processor
 commits and before local finalization. Each delayed trial times 768 requests on
 independent payments and 768 on one hot payment, with 16 client threads.
