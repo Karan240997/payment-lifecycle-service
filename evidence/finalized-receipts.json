@@ -1,0 +1,44 @@
+{
+  "finalized_operations": 10000,
+  "pending_operations": 2,
+  "clean_findings": 0,
+  "processor_rows": 10001,
+  "processor_minor_sum": 50005002,
+  "findings": [
+    {
+      "finding": "receipt_mismatch",
+      "operation_id": "capture-1",
+      "receipt_minor": 2,
+      "intended_minor": 1,
+      "fingerprint_mismatch": false
+    },
+    {
+      "finding": "receipt_mismatch",
+      "operation_id": "capture-2",
+      "receipt_minor": 1,
+      "intended_minor": 2,
+      "fingerprint_mismatch": false
+    },
+    {
+      "finding": "missing_receipt",
+      "operation_id": "capture-3",
+      "receipt_minor": null,
+      "intended_minor": 3,
+      "fingerprint_mismatch": null
+    },
+    {
+      "finding": "receipt_mismatch",
+      "operation_id": "capture-4",
+      "receipt_minor": 4,
+      "intended_minor": 4,
+      "fingerprint_mismatch": true
+    },
+    {
+      "finding": "orphan_receipt",
+      "operation_id": "unlinked",
+      "receipt_minor": 3,
+      "intended_minor": null,
+      "fingerprint_mismatch": null
+    }
+  ]
+}
