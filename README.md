@@ -122,7 +122,7 @@ An opt-in PostgreSQL candidate acquires the merchant-scoped idempotency guard an
 
 ### Longer workload with a delayed processor
 
-The comparison also runs two counterbalanced pairs with 256 payment intents
+The comparison also runs six counterbalanced pairs with 256 payment intents
 per profile and a fixed 20 ms response delay after the simulated processor
 commits and before local finalization. Each delayed trial times 768 requests on
 independent payments and 768 on one hot payment, with 16 client threads.
@@ -142,3 +142,17 @@ mvn -q package
 PG_BIN=/usr/lib/postgresql/16/bin python3 scripts/compare_locks.py > comparison.json
 python3 -c "import json; print(json.load(open('comparison.json'))['delayed_processor']['paired_screen'])"
 ```
+
+### Reconcile receipts after an operation succeeds
+
+A simulator receipt can change after the client has already received success. A trusted operator can run
+`psql -X -v ON_ERROR_STOP=1 -f sql/reconcile_finalized_receipts.sql` with read access to the database.
+The statement compares each successful operation's identifier, intent fingerprint and minor units with its receipt,
+and also reports receipts without an operation. A pending operation may legitimately have no receipt or one receipt
+after a lost response. Pending recovery and ledger checks remain separate controls.
+
+For the isolated synthetic demo, run `PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --reconcile-finalized`.
+The fixture seeds 10,000 finalized operation rows and two pending rows. Swap two receipt amounts, move a third receipt
+to an unknown identifier and change a fourth fingerprint. The receipt count and total still agree. The read-only
+query returns the affected identifiers and fields. The demo rolls back the fixture. It models the simulator's local
+receipt table; independent settlement records, repairs and alerts would need their own integration.
