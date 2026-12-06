@@ -156,3 +156,21 @@ The fixture seeds 10,000 finalized operation rows and two pending rows. Swap two
 to an unknown identifier and change a fourth fingerprint. The receipt count and total still agree. The read-only
 query returns the affected identifiers and fields. The demo rolls back the fixture. It models the simulator's local
 receipt table; independent settlement records, repairs and alerts would need their own integration.
+
+### Reconcile finalized ledger lines
+
+Two ledger lines can balance and still book the wrong amount, account or currency.
+The Java service reports an invalid-operation count. For a line-level diagnosis, run
+`psql -X -v ON_ERROR_STOP=1 -f sql/reconcile_ledger.sql` with read access. The query
+compares both lines of each successful capture or refund with the operation's intent
+in one PostgreSQL statement. Each finding includes the line number and expected and
+actual values. A posting attached to a pending operation or authorization is unexpected.
+
+Reproduce the rollback-only synthetic drill with
+`PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --reconcile-ledger`.
+It checks 20,000 clean postings in USD and EUR, then injects amount swaps, account and
+currency errors, and lines transferred to operations that should have none. The
+[expected output](evidence/finalized-ledger.json) lists 18 affected lines. Each
+currency retains its original row count, gross positive amount and gross negative
+amount. The audit uses the stored operation as its source of intent. Correlated
+errors in both intent and postings require independent settlement evidence.

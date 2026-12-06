@@ -24,6 +24,8 @@ jobs:
             sudo apt-get install -y postgresql-16
           fi
           PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --reconcile-finalized
+          PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --reconcile-ledger > ledger-findings.json
+          diff -u evidence/finalized-ledger.json ledger-findings.json
           for strategy in MERCHANT PAYMENT; do
             PAYMENTS_LOCK_MODE="$strategy" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --receipt-drift
           done
