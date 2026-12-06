@@ -1,0 +1,231 @@
+{
+  "clean_findings": 0,
+  "before": [
+    {
+      "lines": 10000,
+      "currency": "EUR",
+      "negative_minor": -6502500,
+      "positive_minor": 6502500
+    },
+    {
+      "lines": 10000,
+      "currency": "USD",
+      "negative_minor": -6502500,
+      "positive_minor": 6502500
+    }
+  ],
+  "after": [
+    {
+      "lines": 10000,
+      "currency": "EUR",
+      "negative_minor": -6502500,
+      "positive_minor": 6502500
+    },
+    {
+      "lines": 10000,
+      "currency": "USD",
+      "negative_minor": -6502500,
+      "positive_minor": 6502500
+    }
+  ],
+  "findings": [
+    {
+      "line": 1,
+      "finding": "unexpected",
+      "actual_minor": 104,
+      "operation_id": "EUR-authorize",
+      "actual_account": "PROCESSOR_CLEARING",
+      "expected_minor": null,
+      "actual_currency": "EUR",
+      "expected_account": null,
+      "expected_currency": null
+    },
+    {
+      "line": 2,
+      "finding": "unexpected",
+      "actual_minor": -104,
+      "operation_id": "EUR-authorize",
+      "actual_account": "MERCHANT_PAYABLE",
+      "expected_minor": null,
+      "actual_currency": "EUR",
+      "expected_account": null,
+      "expected_currency": null
+    },
+    {
+      "line": 1,
+      "finding": "missing",
+      "actual_minor": null,
+      "operation_id": "EUR-capture-4",
+      "actual_account": null,
+      "expected_minor": 104,
+      "actual_currency": null,
+      "expected_account": "PROCESSOR_CLEARING",
+      "expected_currency": "EUR"
+    },
+    {
+      "line": 2,
+      "finding": "missing",
+      "actual_minor": null,
+      "operation_id": "EUR-capture-4",
+      "actual_account": null,
+      "expected_minor": -104,
+      "actual_currency": null,
+      "expected_account": "MERCHANT_PAYABLE",
+      "expected_currency": "EUR"
+    },
+    {
+      "line": 1,
+      "finding": "mismatch",
+      "actual_minor": -2,
+      "operation_id": "EUR-refund-2",
+      "actual_account": "MERCHANT_PAYABLE",
+      "expected_minor": -2,
+      "actual_currency": "EUR",
+      "expected_account": "PROCESSOR_CLEARING",
+      "expected_currency": "EUR"
+    },
+    {
+      "line": 2,
+      "finding": "mismatch",
+      "actual_minor": 2,
+      "operation_id": "EUR-refund-2",
+      "actual_account": "PROCESSOR_CLEARING",
+      "expected_minor": 2,
+      "actual_currency": "EUR",
+      "expected_account": "MERCHANT_PAYABLE",
+      "expected_currency": "EUR"
+    },
+    {
+      "line": 1,
+      "finding": "mismatch",
+      "actual_minor": -3,
+      "operation_id": "EUR-refund-3",
+      "actual_account": "PROCESSOR_CLEARING",
+      "expected_minor": -3,
+      "actual_currency": "USD",
+      "expected_account": "PROCESSOR_CLEARING",
+      "expected_currency": "EUR"
+    },
+    {
+      "line": 2,
+      "finding": "mismatch",
+      "actual_minor": 3,
+      "operation_id": "EUR-refund-3",
+      "actual_account": "MERCHANT_PAYABLE",
+      "expected_minor": 3,
+      "actual_currency": "USD",
+      "expected_account": "MERCHANT_PAYABLE",
+      "expected_currency": "EUR"
+    },
+    {
+      "line": 1,
+      "finding": "unexpected",
+      "actual_minor": -5,
+      "operation_id": "USD-capture",
+      "actual_account": "PROCESSOR_CLEARING",
+      "expected_minor": null,
+      "actual_currency": "USD",
+      "expected_account": null,
+      "expected_currency": null
+    },
+    {
+      "line": 2,
+      "finding": "unexpected",
+      "actual_minor": 5,
+      "operation_id": "USD-capture",
+      "actual_account": "MERCHANT_PAYABLE",
+      "expected_minor": null,
+      "actual_currency": "USD",
+      "expected_account": null,
+      "expected_currency": null
+    },
+    {
+      "line": 1,
+      "finding": "mismatch",
+      "actual_minor": 102,
+      "operation_id": "USD-capture-1",
+      "actual_account": "PROCESSOR_CLEARING",
+      "expected_minor": 101,
+      "actual_currency": "USD",
+      "expected_account": "PROCESSOR_CLEARING",
+      "expected_currency": "USD"
+    },
+    {
+      "line": 2,
+      "finding": "mismatch",
+      "actual_minor": -102,
+      "operation_id": "USD-capture-1",
+      "actual_account": "MERCHANT_PAYABLE",
+      "expected_minor": -101,
+      "actual_currency": "USD",
+      "expected_account": "MERCHANT_PAYABLE",
+      "expected_currency": "USD"
+    },
+    {
+      "line": 1,
+      "finding": "mismatch",
+      "actual_minor": 101,
+      "operation_id": "USD-capture-2",
+      "actual_account": "PROCESSOR_CLEARING",
+      "expected_minor": 102,
+      "actual_currency": "USD",
+      "expected_account": "PROCESSOR_CLEARING",
+      "expected_currency": "USD"
+    },
+    {
+      "line": 2,
+      "finding": "mismatch",
+      "actual_minor": -101,
+      "operation_id": "USD-capture-2",
+      "actual_account": "MERCHANT_PAYABLE",
+      "expected_minor": -102,
+      "actual_currency": "USD",
+      "expected_account": "MERCHANT_PAYABLE",
+      "expected_currency": "USD"
+    },
+    {
+      "line": 1,
+      "finding": "mismatch",
+      "actual_minor": -3,
+      "operation_id": "USD-refund-3",
+      "actual_account": "PROCESSOR_CLEARING",
+      "expected_minor": -3,
+      "actual_currency": "EUR",
+      "expected_account": "PROCESSOR_CLEARING",
+      "expected_currency": "USD"
+    },
+    {
+      "line": 2,
+      "finding": "mismatch",
+      "actual_minor": 3,
+      "operation_id": "USD-refund-3",
+      "actual_account": "MERCHANT_PAYABLE",
+      "expected_minor": 3,
+      "actual_currency": "EUR",
+      "expected_account": "MERCHANT_PAYABLE",
+      "expected_currency": "USD"
+    },
+    {
+      "line": 1,
+      "finding": "missing",
+      "actual_minor": null,
+      "operation_id": "USD-refund-5",
+      "actual_account": null,
+      "expected_minor": -5,
+      "actual_currency": null,
+      "expected_account": "PROCESSOR_CLEARING",
+      "expected_currency": "USD"
+    },
+    {
+      "line": 2,
+      "finding": "missing",
+      "actual_minor": null,
+      "operation_id": "USD-refund-5",
+      "actual_account": null,
+      "expected_minor": 5,
+      "actual_currency": null,
+      "expected_account": "MERCHANT_PAYABLE",
+      "expected_currency": "USD"
+    }
+  ]
+}
