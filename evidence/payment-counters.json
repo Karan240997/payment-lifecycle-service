@@ -1,0 +1,145 @@
+{
+  "clean_findings": 0,
+  "before": [
+    {
+      "captured": 2750000,
+      "currency": "EUR",
+      "merchant": "merchant-a",
+      "payments": 500,
+      "refunded": 500000,
+      "refund_held": 255000,
+      "capture_held": 260000
+    },
+    {
+      "captured": 2750500,
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "payments": 501,
+      "refunded": 500500,
+      "refund_held": 255500,
+      "capture_held": 260500
+    },
+    {
+      "captured": 2800000,
+      "currency": "EUR",
+      "merchant": "merchant-b",
+      "payments": 500,
+      "refunded": 500000,
+      "refund_held": 255000,
+      "capture_held": 260000
+    },
+    {
+      "captured": 2800500,
+      "currency": "USD",
+      "merchant": "merchant-b",
+      "payments": 501,
+      "refunded": 500500,
+      "refund_held": 255500,
+      "capture_held": 260500
+    }
+  ],
+  "after": [
+    {
+      "captured": 2750000,
+      "currency": "EUR",
+      "merchant": "merchant-a",
+      "payments": 500,
+      "refunded": 500000,
+      "refund_held": 255000,
+      "capture_held": 260000
+    },
+    {
+      "captured": 2750500,
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "payments": 501,
+      "refunded": 500500,
+      "refund_held": 255500,
+      "capture_held": 260500
+    },
+    {
+      "captured": 2800000,
+      "currency": "EUR",
+      "merchant": "merchant-b",
+      "payments": 500,
+      "refunded": 500000,
+      "refund_held": 255000,
+      "capture_held": 260000
+    },
+    {
+      "captured": 2800500,
+      "currency": "USD",
+      "merchant": "merchant-b",
+      "payments": 501,
+      "refunded": 500500,
+      "refund_held": 255500,
+      "capture_held": 260500
+    }
+  ],
+  "findings": [
+    {
+      "counter": "capture_held",
+      "payment": "p2",
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "actual_minor": 24,
+      "expected_minor": 22
+    },
+    {
+      "counter": "captured",
+      "payment": "p2",
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "actual_minor": 5004,
+      "expected_minor": 5002
+    },
+    {
+      "counter": "refund_held",
+      "payment": "p2",
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "actual_minor": 14,
+      "expected_minor": 12
+    },
+    {
+      "counter": "refunded",
+      "payment": "p2",
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "actual_minor": 504,
+      "expected_minor": 502
+    },
+    {
+      "counter": "capture_held",
+      "payment": "p4",
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "actual_minor": 22,
+      "expected_minor": 24
+    },
+    {
+      "counter": "captured",
+      "payment": "p4",
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "actual_minor": 5002,
+      "expected_minor": 5004
+    },
+    {
+      "counter": "refund_held",
+      "payment": "p4",
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "actual_minor": 12,
+      "expected_minor": 14
+    },
+    {
+      "counter": "refunded",
+      "payment": "p4",
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "actual_minor": 502,
+      "expected_minor": 504
+    }
+  ]
+}
