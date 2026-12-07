@@ -174,3 +174,20 @@ currency errors, and lines transferred to operations that should have none. The
 currency retains its original row count, gross positive amount and gross negative
 amount. The audit uses the stored operation as its source of intent. Correlated
 errors in both intent and postings require independent settlement evidence.
+
+### Reconcile balances and pending reservations
+
+For each merchant and payment, the service materializes captured and refunded amounts
+from successful operations and holds from pending captures and refunds. Two payment
+rows can exchange balances and still satisfy every budget constraint. Run
+`psql -X -v ON_ERROR_STOP=1 -f sql/reconcile_payment_counters.sql` with read access
+to see each affected counter alongside its expected and actual minor units.
+
+Reproduce with `PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --reconcile-counters`.
+The [frozen fixture](docs/payment-counter-protocol.md) includes the same payment IDs
+at two merchants, two currencies, successful operations, open holds and pending
+authorizations. The [expected output](evidence/payment-counters.json) compares aggregate
+totals before and after the injected swap. Add `COUNTER_BENCHMARK=1` to report seven
+warm PostgreSQL execution times. The audit assumes valid operation kinds and currencies
+and trusts the payment's stored operation history. Independent authorization evidence,
+processor settlement, and automatic repairs are separate controls.

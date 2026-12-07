@@ -1,0 +1,7 @@
+# Per-payment counter reconciliation protocol
+
+Freeze this protocol before running the audit. The trusted inputs are the service's recorded operations, their payment and merchant keys, currencies, kinds, and states. Compare successful capture and refund sums to captured and refunded minor units. Compare pending capture and refund sums to their reservation counters. A pending authorization contributes zero to all four counters. Run a single read-only SQL statement over one PostgreSQL snapshot.
+
+Use two synthetic merchants sharing 1,000 payment identifiers each in USD and EUR. Give every ordinary payment one authorization, successful capture and refund, and pending capture and refund. Include one pending-only authorization per merchant. Expect zero discrepancies. For just one merchant swap all four counters between two USD payments with different amounts. Preserve the number of payments, every per-merchant/currency total and all row constraints. Expect exactly eight field-level differences across the two altered payment keys. The other merchant sharing those identifiers must have zero findings.
+
+Run three fresh PostgreSQL clusters and compare machine-readable results. For timing, analyze the fixture, warm the audit once then record seven PostgreSQL EXPLAIN ANALYZE execution times and their median on the corrupted fixture, without concurrent traffic. Distinguish query time from startup, data generation and serialization. The audit trusts recorded intent and examines a local snapshot. No repairs or external processor calls.
