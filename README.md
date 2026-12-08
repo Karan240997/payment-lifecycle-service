@@ -209,3 +209,33 @@ Set `AUTH_BENCHMARK=1` for seven warm PostgreSQL query execution samples.
 The query checks local consistency. Independent validation requires a separately
 obtained processor authorization record with the reference, merchant, amount,
 currency and final status.
+
+### Run all four audits against one PostgreSQL snapshot
+
+With libpq connection settings (`PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`) for
+an account with read access, run:
+
+```sh
+python3 -m pip install -r requirements-audit.txt
+python3 scripts/snapshot_audit.py
+```
+
+The JSON report identifies the PostgreSQL version, transaction isolation and
+read-only setting. Each check returns its full findings and client-observed
+query time in milliseconds. A single repeatable-read transaction keeps the
+receipt, posting, counter and authorization queries on the same committed
+state even if a writer finalizes a capture between queries.
+
+To reproduce the two-connection experiment, run
+`PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --audit-snapshot`
+with the Python dependency installed. The writer commits before the reader
+continues. The receipt-only state before commit and the posting-only state
+after commit each contain one finding. A read-committed transaction reports
+both in its combined output. The repeatable-read report retains the original
+receipt finding. [Protocol](docs/snapshot-audit-protocol.md) ·
+[Expected findings](evidence/snapshot-audit.json)
+
+Set `SNAPSHOT_BENCHMARK=1` for seven warm report timings. The audit trusts the
+local simulated processor receipts, operation history and financial records.
+It materializes findings in memory and holds the snapshot open until all
+four queries finish. Large runs need their own retention and resource limits.

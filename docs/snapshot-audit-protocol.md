@@ -1,0 +1,11 @@
+# Concurrent audit protocol
+
+Freeze the four audit queries at main `3343e66616c90283fcc4da3a878466466a201c33`. Run them in receipt, posting, counter and authorization order in one PostgreSQL read-only repeatable-read transaction. Preserve all per-check rows in the report. Include server version and elapsed query times.
+
+Seed 1,000 USD payments, one successful authorization and matching processor receipt per payment, and one pending 80-minor-unit capture with an 80-unit reservation. After the first receipt check, a second connection commits capture completion, the matching receipt, both posting lines and the released reservation together. Inject an incorrect account on line two as the sole deliberately inconsistent record. Wait for commit acknowledgment before running the next check. The first snapshot must still see PENDING, an 80-unit hold and four clean audits. A new snapshot must see SUCCEEDED, an 80-unit capture, zero held and exactly one wrong-account posting. Compare all four reports in both snapshots with direct execution of their original SQL on the same snapshot. A read-committed negative control must expose the mid-run transition.
+
+Run the synchronized drill on three fresh local PostgreSQL 16 clusters. Record results, server version and median end-to-end audit latency across seven warm sequential reports after one discarded warm-up. Timing includes the client connection, four checks, row materialization and commit. Exclude cluster startup, fixture creation, writer transition, comparison oracle and CLI process launch. No throughput, independent processor or production latency claim.
+
+## Supplementary split-report control
+
+Preserve the original clean pending-state experiment above. In a separate fixture add one unrelated synthetic orphan processor receipt before the reader starts. Remove that receipt inside the same writer transaction that creates the wrong-account posting. The complete precommit snapshot must have only the receipt discrepancy and the complete postcommit snapshot only the posting discrepancy. A four-query read-committed report straddling the commit should contain both discrepancies, a result impossible at either committed point. Compare the repeatable-read report and the new snapshot against direct queries as in the primary drill. This control is added before running the split-report experiment.

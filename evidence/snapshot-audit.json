@@ -1,0 +1,82 @@
+{
+  "repeatable_read": {
+    "before_commit": [
+      "PENDING",
+      0,
+      80
+    ],
+    "after_commit": [
+      "PENDING",
+      0,
+      80
+    ],
+    "findings": {
+      "receipts": 0,
+      "postings": 0,
+      "counters": 0,
+      "authorizations": 0
+    }
+  },
+  "new_snapshot": {
+    "state": [
+      "SUCCEEDED",
+      80,
+      0
+    ],
+    "findings": {
+      "receipts": 0,
+      "postings": 1,
+      "counters": 0,
+      "authorizations": 0
+    }
+  },
+  "read_committed_control": {
+    "before_commit": [
+      "PENDING",
+      0,
+      80
+    ],
+    "after_commit": [
+      "SUCCEEDED",
+      80,
+      0
+    ],
+    "findings": {
+      "receipts": 0,
+      "postings": 1,
+      "counters": 0,
+      "authorizations": 0
+    }
+  },
+  "posting_discrepancy": {
+    "operation_id": "c",
+    "line": 2,
+    "finding": "mismatch",
+    "expected_account": "MERCHANT_PAYABLE",
+    "actual_account": "WRONG_ACCOUNT",
+    "expected_currency": "USD",
+    "actual_currency": "USD",
+    "expected_minor": -80,
+    "actual_minor": -80
+  },
+  "split_report": {
+    "repeatable_read": {
+      "receipts": 1,
+      "postings": 0,
+      "counters": 0,
+      "authorizations": 0
+    },
+    "new_snapshot": {
+      "receipts": 0,
+      "postings": 1,
+      "counters": 0,
+      "authorizations": 0
+    },
+    "read_committed": {
+      "receipts": 1,
+      "postings": 1,
+      "counters": 0,
+      "authorizations": 0
+    }
+  }
+}

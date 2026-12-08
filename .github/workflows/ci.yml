@@ -30,6 +30,10 @@ jobs:
           diff -u evidence/payment-counters.json counter-findings.json
           PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --reconcile-authorizations > authorization-findings.json
           diff -u evidence/authorization-findings.json authorization-findings.json
+          python3 -m venv "$RUNNER_TEMP/pg-audit-venv"
+          "$RUNNER_TEMP/pg-audit-venv/bin/pip" install -r requirements-audit.txt
+          PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --audit-snapshot > snapshot-audit.json
+          diff -u evidence/snapshot-audit.json snapshot-audit.json
           for strategy in MERCHANT PAYMENT; do
             PAYMENTS_LOCK_MODE="$strategy" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --receipt-drift
           done
