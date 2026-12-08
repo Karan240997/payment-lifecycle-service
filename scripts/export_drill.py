@@ -85,6 +85,7 @@ def run(folder, writer, benchmark):
     rejects(b"")
     rejects(empty[:-1])
     rejects(empty + empty)
+    rejects(empty.replace(b'"counts":', b'"counts":{},"counts":', 1))
     writer.execute("""INSERT INTO processor_effects
         SELECT 'orphan-'||lpad(i::text,5,'0'), repeat('c',64), i
         FROM generate_series(1,%s) i""", (ROWS,))

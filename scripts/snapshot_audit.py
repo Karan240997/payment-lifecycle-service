@@ -76,13 +76,20 @@ def stream_export(output, fetch_size):
     output.flush()
 
 
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate field in export.")
+    return fields
+
+
 def verify_export(source):
     counts = dict.fromkeys(CHECKS, 0)
     digest = sha256()
     for line in source:
         if not line.endswith(b"\n"):
             raise ValueError("Truncated record.")
-        record = json.loads(line)
+        record = json.loads(line, object_pairs_hook=unique_fields)
         if isinstance(record, dict) and record.get("type") == "complete":
             expected = {"type": "complete", "counts": counts, "sha256": digest.hexdigest()}
             if encode_line(record) != encode_line(expected) or source.read(1):
