@@ -28,6 +28,8 @@ jobs:
           diff -u evidence/finalized-ledger.json ledger-findings.json
           PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --reconcile-counters > counter-findings.json
           diff -u evidence/payment-counters.json counter-findings.json
+          PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --reconcile-authorizations > authorization-findings.json
+          diff -u evidence/authorization-findings.json authorization-findings.json
           for strategy in MERCHANT PAYMENT; do
             PAYMENTS_LOCK_MODE="$strategy" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --receipt-drift
           done

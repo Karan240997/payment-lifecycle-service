@@ -191,3 +191,21 @@ totals before and after the injected swap. Add `COUNTER_BENCHMARK=1` to report s
 warm PostgreSQL execution times. The audit assumes valid operation kinds and currencies
 and trusts the payment's stored operation history. Independent authorization evidence,
 processor settlement, and automatic repairs are separate controls.
+
+### Check authorization intent
+
+The read-only [authorization query](sql/reconcile_authorizations.sql) compares each
+payment with authorize operations sharing its merchant and payment ID. One successful
+authorization should match the payment amount and currency. One pending authorization
+should match the currency with a zero authorized balance. Missing operations and
+multiple authorizations are reported explicitly. Duplicate records with the same
+state, currency and amount have a separate finding from records that disagree.
+
+Run `PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --reconcile-authorizations`.
+The [fixture protocol](docs/authorization-audit-protocol.md) and
+[expected findings](evidence/authorization-findings.json) cover reused IDs at two
+merchants, opposite currencies, a balanced amount swap and a pending authorization.
+Set `AUTH_BENCHMARK=1` for seven warm PostgreSQL query execution samples.
+The query checks local consistency. Independent validation requires a separately
+obtained processor authorization record with the reference, merchant, amount,
+currency and final status.
