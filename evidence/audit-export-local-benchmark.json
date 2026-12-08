@@ -1,0 +1,44 @@
+{
+  "server": "PostgreSQL 16.2",
+  "findings": 20000,
+  "fetch_size": 128,
+  "scope": "Linux client process, startup and writing to a regular local file; three alternating pairs; database process excluded",
+  "modes": {
+    "json": {
+      "samples": [
+        {
+          "wall_ms": 632.316,
+          "peak_rss_kib": 64748
+        },
+        {
+          "wall_ms": 940.495,
+          "peak_rss_kib": 64664
+        },
+        {
+          "wall_ms": 519.779,
+          "peak_rss_kib": 64716
+        }
+      ],
+      "median_wall_ms": 632.316,
+      "median_peak_rss_kib": 64716
+    },
+    "ndjson": {
+      "samples": [
+        {
+          "wall_ms": 667.328,
+          "peak_rss_kib": 30096
+        },
+        {
+          "wall_ms": 577.904,
+          "peak_rss_kib": 30096
+        },
+        {
+          "wall_ms": 666.76,
+          "peak_rss_kib": 30096
+        }
+      ],
+      "median_wall_ms": 666.76,
+      "median_peak_rss_kib": 30096
+    }
+  }
+}
