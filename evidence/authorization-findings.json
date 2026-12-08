@@ -1,0 +1,106 @@
+{
+  "clean_findings": 0,
+  "swapped_pair_totals_before": [
+    {
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "authorized_minor": 2006
+    },
+    {
+      "currency": "EUR",
+      "merchant": "merchant-b",
+      "authorized_minor": 2006
+    }
+  ],
+  "swapped_pair_totals_after": [
+    {
+      "currency": "USD",
+      "merchant": "merchant-a",
+      "authorized_minor": 2006
+    },
+    {
+      "currency": "EUR",
+      "merchant": "merchant-b",
+      "authorized_minor": 2006
+    }
+  ],
+  "findings": [
+    {
+      "finding": "pending_balance",
+      "payment": "p0",
+      "records": 1,
+      "merchant": "merchant-a",
+      "payment_minor": 1,
+      "operation_minor": 250,
+      "operation_state": "PENDING",
+      "payment_currency": "USD",
+      "operation_currency": "USD"
+    },
+    {
+      "finding": "duplicate_authorization",
+      "payment": "p10",
+      "records": 2,
+      "merchant": "merchant-a",
+      "payment_minor": 1010,
+      "operation_minor": null,
+      "operation_state": null,
+      "payment_currency": "USD",
+      "operation_currency": null
+    },
+    {
+      "finding": "conflicting_authorizations",
+      "payment": "p12",
+      "records": 2,
+      "merchant": "merchant-a",
+      "payment_minor": 1012,
+      "operation_minor": null,
+      "operation_state": null,
+      "payment_currency": "USD",
+      "operation_currency": null
+    },
+    {
+      "finding": "amount_mismatch",
+      "payment": "p2",
+      "records": 1,
+      "merchant": "merchant-a",
+      "payment_minor": 1004,
+      "operation_minor": 1002,
+      "operation_state": "SUCCEEDED",
+      "payment_currency": "USD",
+      "operation_currency": "USD"
+    },
+    {
+      "finding": "amount_mismatch",
+      "payment": "p4",
+      "records": 1,
+      "merchant": "merchant-a",
+      "payment_minor": 1002,
+      "operation_minor": 1004,
+      "operation_state": "SUCCEEDED",
+      "payment_currency": "USD",
+      "operation_currency": "USD"
+    },
+    {
+      "finding": "currency_mismatch",
+      "payment": "p6",
+      "records": 1,
+      "merchant": "merchant-a",
+      "payment_minor": 1006,
+      "operation_minor": 1006,
+      "operation_state": "SUCCEEDED",
+      "payment_currency": "USD",
+      "operation_currency": "EUR"
+    },
+    {
+      "finding": "missing_authorization",
+      "payment": "p8",
+      "records": 0,
+      "merchant": "merchant-a",
+      "payment_minor": 1008,
+      "operation_minor": null,
+      "operation_state": null,
+      "payment_currency": "USD",
+      "operation_currency": null
+    }
+  ]
+}

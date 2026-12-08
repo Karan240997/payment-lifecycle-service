@@ -1,0 +1,7 @@
+# Authorization reconciliation protocol
+
+Freeze this fixture before running the experiment. Use the application's PostgreSQL schema, two merchants sharing payment identifiers, and opposite currencies for matching identifiers. Seed 1,000 successful authorizations plus one pending authorization per merchant. The clean snapshot must yield zero findings.
+
+Swap authorized amounts for two USD payments at one merchant while preserving the aggregate. Change the recorded currency for a third successful authorization. Set a pending payment's authorized balance to one minor unit. Delete one authorization record. Insert one identical-intent duplicate and one conflicting authorization with a different state, currency and amount. Expect two amount mismatches and one finding each for currency mismatch, pending balance, missing authorization, duplicate authorization and conflicting authorizations. A multi-record payment produces one cardinality finding and no inferred winning operation.
+
+Run the rollback-only fixture on three fresh databases. Compare byte-for-byte JSON and verify that unaffected peer-merchant records remain clean. Time seven warm EXPLAIN (ANALYZE, FORMAT JSON) executions of the audit in one PostgreSQL session with no competing clients, excluding fixture setup. Report the median and all samples. A clean local comparison establishes consistency with the recorded authorize operations. Independent verification would require a separately obtained processor authorization record (merchant, amount, currency, payment reference and status).
