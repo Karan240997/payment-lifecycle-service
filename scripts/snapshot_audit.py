@@ -1,7 +1,11 @@
 """Report four financial consistency checks from one PostgreSQL MVCC snapshot."""
+import argparse
 from contextlib import contextmanager
+from hashlib import sha256
 import json
 from pathlib import Path
+import os
+import sys
 from time import perf_counter
 
 import psycopg
@@ -24,12 +28,16 @@ def snapshot():
         yield conn
 
 
+def finding_query(filename):
+    sql = (ROOT / "sql" / filename).read_text().rstrip().removesuffix(";")
+    return f"SELECT to_jsonb(r) FROM ({sql}) r"
+
+
 def iter_checks(conn):
     for name, filename in CHECKS.items():
-        sql = (ROOT / "sql" / filename).read_text().rstrip().removesuffix(";")
         start = perf_counter()
         # PostgreSQL converts exact minor-unit NUMERIC values to JSON numbers.
-        rows = conn.execute(f"SELECT to_jsonb(r) FROM ({sql}) r").fetchall()
+        rows = conn.execute(finding_query(filename)).fetchall()
         findings = [row[0] for row in rows]
         yield name, {"findings": findings, "elapsed_ms": round((perf_counter() - start) * 1000, 3)}
 
@@ -45,5 +53,77 @@ def audit():
     return {"postgresql": version, "isolation": isolation, "read_only": access == "on", "checks": checks}
 
 
+def encode_line(record):
+    return (json.dumps(record, ensure_ascii=True, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+
+
+def stream_export(output, fetch_size):
+    if fetch_size < 1:
+        raise ValueError("Fetch size must be positive.")
+    counts = dict.fromkeys(CHECKS, 0)
+    digest = sha256()
+    with snapshot() as conn:
+        for name, filename in CHECKS.items():
+            with conn.cursor(name="audit_findings") as cursor:
+                cursor.itersize = fetch_size
+                cursor.execute(finding_query(filename))
+                for (finding,) in cursor:
+                    line = encode_line({"type": "finding", "check": name, "finding": finding})
+                    output.write(line)
+                    digest.update(line)
+                    counts[name] += 1
+    output.write(encode_line({"type": "complete", "counts": counts, "sha256": digest.hexdigest()}))
+    output.flush()
+
+
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate field in export.")
+    return fields
+
+
+def verify_export(source):
+    counts = dict.fromkeys(CHECKS, 0)
+    digest = sha256()
+    for line in source:
+        if not line.endswith(b"\n"):
+            raise ValueError("Truncated record.")
+        record = json.loads(line, object_pairs_hook=unique_fields)
+        if isinstance(record, dict) and record.get("type") == "complete":
+            expected = {"type": "complete", "counts": counts, "sha256": digest.hexdigest()}
+            if encode_line(record) != encode_line(expected) or source.read(1):
+                raise ValueError("Invalid completion record or trailing bytes.")
+            return expected
+        if (not isinstance(record, dict) or record.get("type") != "finding"
+                or not isinstance(record.get("check"), str) or record["check"] not in counts
+                or not isinstance(record.get("finding"), dict)):
+            raise ValueError("Invalid finding record.")
+        counts[record["check"]] += 1
+        digest.update(line)
+    raise ValueError("Missing completion record.")
+
+
 if __name__ == "__main__":
-    print(json.dumps(audit(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ndjson", action="store_true", help="Stream findings with a completion trailer.")
+    mode.add_argument("--verify-ndjson", action="store_true", help="Verify NDJSON on standard input.")
+    parser.add_argument("--fetch-size", type=int, default=128)
+    args = parser.parse_args()
+    if args.fetch_size < 1:
+        parser.error("--fetch-size must be positive")
+    try:
+        if args.ndjson:
+            stream_export(sys.stdout.buffer, args.fetch_size)
+        elif args.verify_ndjson:
+            print(json.dumps(verify_export(sys.stdin.buffer)))
+        else:
+            print(json.dumps(audit(), indent=2))
+    except BrokenPipeError:
+        # Closing the stream unwound the DB transaction. Prevent another flush at exit.
+        with open(os.devnull, "wb") as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())
+        sys.exit(1)
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")

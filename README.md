@@ -237,5 +237,38 @@ receipt finding. [Protocol](docs/snapshot-audit-protocol.md) ·
 
 Set `SNAPSHOT_BENCHMARK=1` for seven warm report timings. The audit trusts the
 local simulated processor receipts, operation history and financial records.
-It materializes findings in memory and holds the snapshot open until all
-four queries finish. Large runs need their own retention and resource limits.
+The default JSON report materializes findings in memory. Both output modes keep
+the read-only transaction open until all four queries finish.
+
+### Stream and verify a snapshot export
+
+With the same libpq connection settings as the JSON report, run:
+
+```sh
+python3 scripts/snapshot_audit.py --ndjson --fetch-size 128 > audit.ndjson
+python3 scripts/snapshot_audit.py --verify-ndjson < audit.ndjson
+```
+
+A PostgreSQL server cursor fetches each ordered check in batches. Each NDJSON finding
+names its check. A successful transaction ends with a completion record containing
+counts for all four checks and the SHA-256 of the preceding finding lines, including
+their LF terminators. The verifier requires that record at EOF even when there are
+zero findings. Verify the completed file before treating it as a usable report.
+The digest checks stream integrity; independent authentication needs an external trust anchor.
+
+Run `PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --audit-export` with
+the audit dependency installed. The synthetic drill compares all 20,000 findings
+with the JSON report, closes a pipe mid-export and checks that its transaction
+exits, then finalizes a capture on another connection during redelivery.
+The running export stays byte-identical to the original. A fresh export sees
+19,999 receipt findings and one posting discrepancy.
+
+Set `EXPORT_BENCHMARK=1` for three alternating pairs of fresh Linux processes
+writing to local files. At 128 rows per fetch, median peak client RSS was
+30,096 KiB streaming and 64,716 KiB materializing the JSON. Median elapsed
+time was 667 ms and 632 ms respectively. These figures include interpreter startup,
+queries, encoding, commit and file writes; server memory, harness memory and
+durable disk sync are outside the measurement. Slow consumers extend the snapshot
+lifetime. Memory per fetch also depends on individual finding size.
+
+[Experiment protocol](docs/audit-export-protocol.md) · [Parity and cancellation evidence](evidence/audit-export.json) · [Raw paired samples](evidence/audit-export-local-benchmark.json)
