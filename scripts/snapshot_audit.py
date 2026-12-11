@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import os
 import sys
+from tempfile import NamedTemporaryFile
 from time import perf_counter
 
 import psycopg
@@ -116,6 +117,33 @@ def verify_export(source):
     raise ValueError("Missing completion record.")
 
 
+def publish_export(destination, fetch_size, idle_timeout_ms=None):
+    """Atomically replace a local report after validating and syncing its staged bytes."""
+    directory_fd = os.open(destination.parent, os.O_RDONLY | os.O_DIRECTORY)
+    staged_path = None
+    try:
+        with NamedTemporaryFile(mode="w+b", prefix=".snapshot-audit-", suffix=".tmp",
+                                dir=destination.parent, delete=False) as staged:
+            staged_path = Path(staged.name)
+            stream_export(staged, fetch_size, idle_timeout_ms)
+            staged.seek(0)
+            verify_export(staged)
+            os.fsync(staged.fileno())
+        os.replace(staged_path, destination)
+        staged_path = None
+        try:
+            os.fsync(directory_fd)
+        except OSError as error:
+            raise OSError("Verified report installed, but directory sync failed; "
+                          "crash durability is unconfirmed.") from error
+    finally:
+        try:
+            if staged_path is not None:
+                staged_path.unlink(missing_ok=True)
+        finally:
+            os.close(directory_fd)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -124,14 +152,20 @@ if __name__ == "__main__":
     parser.add_argument("--fetch-size", type=int, default=128)
     parser.add_argument("--snapshot-idle-timeout-ms", type=int, metavar="MS",
                         help="NDJSON only: cap PostgreSQL idle time between cursor operations.")
+    parser.add_argument("--publish", type=Path, metavar="PATH",
+                        help="NDJSON only: verify and atomically publish a local file.")
     args = parser.parse_args()
+    if args.publish is not None and not args.ndjson:
+        parser.error("--publish requires --ndjson")
     if args.snapshot_idle_timeout_ms is not None:
         if not args.ndjson or not 1 <= args.snapshot_idle_timeout_ms <= 2_147_483_647:
             parser.error("--snapshot-idle-timeout-ms requires --ndjson and 1 to 2147483647 ms")
     if args.fetch_size < 1:
         parser.error("--fetch-size must be positive")
     try:
-        if args.ndjson:
+        if args.publish is not None:
+            publish_export(args.publish, args.fetch_size, args.snapshot_idle_timeout_ms)
+        elif args.ndjson:
             stream_export(sys.stdout.buffer, args.fetch_size, args.snapshot_idle_timeout_ms)
         elif args.verify_ndjson:
             print(json.dumps(verify_export(sys.stdin.buffer)))
@@ -142,5 +176,5 @@ if __name__ == "__main__":
         with open(os.devnull, "wb") as sink:
             os.dup2(sink.fileno(), sys.stdout.fileno())
         sys.exit(1)
-    except (ValueError, psycopg.OperationalError) as error:
+    except (ValueError, OSError, psycopg.OperationalError) as error:
         parser.exit(1, f"{error}\n")
