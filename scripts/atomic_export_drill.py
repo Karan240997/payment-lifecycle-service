@@ -24,9 +24,9 @@ EXTRA = "INSERT INTO processor_effects VALUES ('marker', repeat('d',64), 1)"
 
 
 @contextmanager
-def publishing(dest, name):
+def publishing(dest, name, *options):
     env = {**os.environ, "PGAPPNAME": name}
-    with subprocess.Popen([*STREAM, "--publish", str(dest)], env=env,
+    with subprocess.Popen([*STREAM, "--publish", str(dest), *options], env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
         try:
             yield proc

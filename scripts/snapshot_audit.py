@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import os
 import sys
+import stat
+import re
 from tempfile import NamedTemporaryFile
 from time import perf_counter
 
@@ -117,8 +119,33 @@ def verify_export(source):
     raise ValueError("Missing completion record.")
 
 
-def publish_export(destination, fetch_size, idle_timeout_ms=None):
+class GenerationConflict(Exception):
+    """The committed destination no longer matches the caller's expectation."""
+
+
+def check_generation(destination, expected):
+    try:
+        metadata = destination.lstat()
+    except FileNotFoundError:
+        actual = "missing"
+    else:
+        if not stat.S_ISREG(metadata.st_mode):
+            raise OSError(f"Conditional destination must be a regular file: {destination}")
+        if expected == "missing":
+            raise GenerationConflict("Expected missing destination; a report already exists.")
+        with destination.open("rb") as current:
+            digest = sha256()
+            while chunk := current.read(1024 * 1024):
+                digest.update(chunk)
+            actual = digest.hexdigest()
+    if actual != expected:
+        raise GenerationConflict(f"Expected generation {expected}; found {actual}.")
+
+
+def publish_export(destination, fetch_size, idle_timeout_ms=None, expected_generation=None):
     """Atomically replace a local report after validating and syncing its staged bytes."""
+    import fcntl  # The local publication mode uses POSIX advisory directory locks.
+
     directory_fd = os.open(destination.parent, os.O_RDONLY | os.O_DIRECTORY)
     staged_path = None
     try:
@@ -129,6 +156,11 @@ def publish_export(destination, fetch_size, idle_timeout_ms=None):
             staged.seek(0)
             verify_export(staged)
             os.fsync(staged.fileno())
+        # Lock the persistent directory inode, never the replaceable destination.
+        # All cooperating publishers enter this section after staging and DB commit.
+        fcntl.flock(directory_fd, fcntl.LOCK_EX)
+        if expected_generation is not None:
+            check_generation(destination, expected_generation)
         os.replace(staged_path, destination)
         staged_path = None
         try:
@@ -154,7 +186,14 @@ if __name__ == "__main__":
                         help="NDJSON only: cap PostgreSQL idle time between cursor operations.")
     parser.add_argument("--publish", type=Path, metavar="PATH",
                         help="NDJSON only: verify and atomically publish a local file.")
+    parser.add_argument("--expect-generation", metavar="SHA256|missing",
+                        help="Publish only if the current file has this digest or is missing.")
     args = parser.parse_args()
+    if args.expect_generation is not None:
+        if args.publish is None:
+            parser.error("--expect-generation requires --publish")
+        if args.expect_generation != "missing" and not re.fullmatch("[a-f0-9]{64}", args.expect_generation):
+            parser.error("--expect-generation requires a lowercase SHA-256 digest or missing")
     if args.publish is not None and not args.ndjson:
         parser.error("--publish requires --ndjson")
     if args.snapshot_idle_timeout_ms is not None:
@@ -164,13 +203,15 @@ if __name__ == "__main__":
         parser.error("--fetch-size must be positive")
     try:
         if args.publish is not None:
-            publish_export(args.publish, args.fetch_size, args.snapshot_idle_timeout_ms)
+            publish_export(args.publish, args.fetch_size, args.snapshot_idle_timeout_ms, args.expect_generation)
         elif args.ndjson:
             stream_export(sys.stdout.buffer, args.fetch_size, args.snapshot_idle_timeout_ms)
         elif args.verify_ndjson:
             print(json.dumps(verify_export(sys.stdin.buffer)))
         else:
             print(json.dumps(audit(), indent=2))
+    except GenerationConflict as error:
+        parser.exit(3, f"Publication conflict: {error}\n")
     except BrokenPipeError:
         # Closing the stream unwound the DB transaction. Prevent another flush at exit.
         with open(os.devnull, "wb") as sink:
