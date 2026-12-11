@@ -339,3 +339,45 @@ findings. Redirection skips verification and fsync. The `atomic-publish` CI
 artifact records the hosted runner's independent observations.
 
 [Local publication measurements](evidence/atomic-publish-local.json)
+
+### Publish only if the expected generation is still current
+
+```sh
+python3 scripts/snapshot_audit.py --ndjson --publish ./reports/current.ndjson --expect-generation missing
+# Before starting work that depends on this report, remember its complete-file digest.
+previous=$(sha256sum ./reports/current.ndjson | cut -d' ' -f1)
+python3 scripts/snapshot_audit.py --ndjson --publish ./reports/current.ndjson --expect-generation "$previous"
+```
+
+The precondition uses the lowercase SHA-256 of **all file bytes, including the
+trailer**. The trailer's internal digest covers only the finding lines. Use
+`missing` to create the first report. Exit 0 means publication succeeded. Exit 3
+means the expected content or absence no longer matched. A conflict preserves
+the installed inode and removes the unpublished stage. Re-open the current
+report and decide whether that version can be superseded before retrying.
+
+Each writer verifies and syncs its private stage before taking an exclusive
+advisory lock on the destination **directory inode**. All publishers from this
+version, including unconditional ones, hold that lock through the expectation
+check, rename and directory sync. Different destinations sharing one directory
+also serialize this part of publication. Readers and database queries run
+outside the lock. A conditional write hashes an existing regular file under
+the lock; symlinks and other nonregular destinations are rejected. Linux releases
+the lock on process exit, including SIGKILL. A killed process can leave a stage.
+
+Generations identify content. Identical-byte replacements keep the same
+generation and can both succeed. Restoring A after A→B also restores A's
+digest. The precondition detects changed bytes at publication time; it does
+not order database snapshots or count intervening writes. All writers must
+honor the directory lock for serialization. Older binaries, direct writes and
+renames by other programs can bypass it. These tests cover a trusted local
+Linux filesystem, with no changes to the directory pathname during publication.
+
+Run `PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --audit-generation`
+on Linux after installing the audit dependency. Set `TMPDIR` to exercise a
+specific filesystem. The drill overlaps separate PostgreSQL snapshots, retries
+stale preconditions, and uses a test-only pause immediately before rename in a
+real publisher. A separate process confirms it holds the kernel lock before
+SIGKILL. The workflow saves the results in the `generation-results` artifact.
+
+[Local race and timing results](evidence/conditional-publish-local.json)

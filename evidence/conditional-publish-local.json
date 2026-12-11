@@ -1,0 +1,67 @@
+{
+  "postgres": 160002,
+  "linux_release": "6.18.64",
+  "filesystem": "ext4",
+  "missing_races": [
+    {
+      "older_exit": 0,
+      "newer_exit": 3,
+      "winning_sha256": "586607d18509e533432eaccfdff04629a67a2d38242644602654253db35a9428"
+    },
+    {
+      "older_exit": 0,
+      "newer_exit": 3,
+      "winning_sha256": "586607d18509e533432eaccfdff04629a67a2d38242644602654253db35a9428"
+    },
+    {
+      "older_exit": 3,
+      "newer_exit": 0,
+      "winning_sha256": "cea88e2cc4a14f02d289436600c232b91fd7c13d531408446179f5a885d58267"
+    }
+  ],
+  "existing_races": [
+    {
+      "older_exit": 3,
+      "newer_exit": 0,
+      "winning_sha256": "cea88e2cc4a14f02d289436600c232b91fd7c13d531408446179f5a885d58267"
+    },
+    {
+      "older_exit": 3,
+      "newer_exit": 0,
+      "winning_sha256": "cea88e2cc4a14f02d289436600c232b91fd7c13d531408446179f5a885d58267"
+    },
+    {
+      "older_exit": 0,
+      "newer_exit": 3,
+      "winning_sha256": "586607d18509e533432eaccfdff04629a67a2d38242644602654253db35a9428"
+    }
+  ],
+  "killed_holder": {
+    "lock_probe_exit_while_held": 3,
+    "killed_publisher_exit": -9,
+    "orphan_stages": 1,
+    "recovery_exit": 0
+  },
+  "snapshot_findings": 20000,
+  "predecessor_bytes": 3569232,
+  "successor_bytes": 3569063,
+  "restored_digest_accepted": true,
+  "paired_benchmark": {
+    "unconditional": {
+      "wall_ms": [
+        465.4,
+        407.8,
+        460.7
+      ],
+      "median_ms": 460.7
+    },
+    "conditional": {
+      "wall_ms": [
+        482.5,
+        445.2,
+        514.3
+      ],
+      "median_ms": 482.5
+    }
+  }
+}
