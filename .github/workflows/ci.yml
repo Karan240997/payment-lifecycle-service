@@ -36,6 +36,7 @@ jobs:
           diff -u evidence/snapshot-audit.json snapshot-audit.json
           PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --audit-export > audit-export.json
           diff -u evidence/audit-export.json audit-export.json
+          PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --audit-stall > stalled-export.json
           for strategy in MERCHANT PAYMENT; do
             PAYMENTS_LOCK_MODE="$strategy" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --receipt-drift
           done
@@ -52,4 +53,11 @@ jobs:
         with:
           name: postgres-payment-lock-comparison
           path: lock-comparison.json
+          if-no-files-found: error
+
+      - name: Preserve stalled-reader observations
+        uses: actions/upload-artifact@v4
+        with:
+          name: stalled-export
+          path: stalled-export.json
           if-no-files-found: error

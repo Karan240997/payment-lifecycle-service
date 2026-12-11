@@ -272,3 +272,35 @@ durable disk sync are outside the measurement. Slow consumers extend the snapsho
 lifetime. Memory per fetch also depends on individual finding size.
 
 [Experiment protocol](docs/audit-export-protocol.md) · [Parity and cancellation evidence](evidence/audit-export.json) · [Raw paired samples](evidence/audit-export-local-benchmark.json)
+
+### Release an idle snapshot when an export reader stops
+
+For pipes or slow destinations, choose a database idle budget for the NDJSON export:
+
+```sh
+python3 scripts/snapshot_audit.py --ndjson --fetch-size 128 --snapshot-idle-timeout-ms 5000 > audit.ndjson
+python3 scripts/snapshot_audit.py --verify-ndjson < audit.ndjson
+```
+
+PostgreSQL times the idle interval between cursor operations inside the read-only
+transaction. While the exporter is blocked writing a fetched batch, the server
+can end the session and release the pinned snapshot. A stricter existing session
+timeout takes precedence. Omitting the option uses the existing connection policy.
+An active query and a reader that keeps fetching batches can exceed the idle budget
+in total duration. Choose a budget that covers normal downstream pauses and the
+time to consume an entire batch. A blocked exporter may remain alive until its
+pipe drains or closes. On timeout, discard the partial file and start a fresh export.
+
+Run `PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --audit-stall`
+on Linux with the audit dependency installed. The drill reads the first finding
+through a 4 KiB OS pipe and keeps the read end open. A second connection samples
+the exporter's transaction and pinned snapshot every 25 ms. Local PostgreSQL 16.2
+first showed the snapshot released 604.1–613.6 ms after the first finding in
+three runs with a 600 ms budget. Without the cap it still held the snapshot at
+1,205.6 ms. After the pipe drained, all three capped exporters exited with an
+error and their partial files failed verification. A fresh export and a paced
+reader taking 2.22 s both reproduced the complete 20,000-finding reference.
+The observations include polling and scheduling delay. The GitHub Actions
+`stalled-export` artifact records the measurements from each hosted run.
+
+[Local observations](evidence/stalled-export-local.json)

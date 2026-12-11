@@ -57,12 +57,24 @@ def encode_line(record):
     return (json.dumps(record, ensure_ascii=True, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
 
 
-def stream_export(output, fetch_size):
+def limit_snapshot_idle(conn, timeout_ms):
+    if not 1 <= timeout_ms <= 2_147_483_647:
+        raise ValueError("Snapshot idle timeout must be 1 through 2147483647 milliseconds.")
+    # pg_settings normalizes this GUC to milliseconds. Zero means unlimited.
+    conn.execute("""
+        SELECT set_config(name, least(nullif(setting::int, 0), %s)::text, true)
+        FROM pg_settings WHERE name = 'idle_in_transaction_session_timeout'
+    """, (timeout_ms,))
+
+
+def stream_export(output, fetch_size, idle_timeout_ms=None):
     if fetch_size < 1:
         raise ValueError("Fetch size must be positive.")
     counts = dict.fromkeys(CHECKS, 0)
     digest = sha256()
     with snapshot() as conn:
+        if idle_timeout_ms is not None:
+            limit_snapshot_idle(conn, idle_timeout_ms)
         for name, filename in CHECKS.items():
             with conn.cursor(name="audit_findings") as cursor:
                 cursor.itersize = fetch_size
@@ -110,12 +122,17 @@ if __name__ == "__main__":
     mode.add_argument("--ndjson", action="store_true", help="Stream findings with a completion trailer.")
     mode.add_argument("--verify-ndjson", action="store_true", help="Verify NDJSON on standard input.")
     parser.add_argument("--fetch-size", type=int, default=128)
+    parser.add_argument("--snapshot-idle-timeout-ms", type=int, metavar="MS",
+                        help="NDJSON only: cap PostgreSQL idle time between cursor operations.")
     args = parser.parse_args()
+    if args.snapshot_idle_timeout_ms is not None:
+        if not args.ndjson or not 1 <= args.snapshot_idle_timeout_ms <= 2_147_483_647:
+            parser.error("--snapshot-idle-timeout-ms requires --ndjson and 1 to 2147483647 ms")
     if args.fetch_size < 1:
         parser.error("--fetch-size must be positive")
     try:
         if args.ndjson:
-            stream_export(sys.stdout.buffer, args.fetch_size)
+            stream_export(sys.stdout.buffer, args.fetch_size, args.snapshot_idle_timeout_ms)
         elif args.verify_ndjson:
             print(json.dumps(verify_export(sys.stdin.buffer)))
         else:
@@ -125,5 +142,5 @@ if __name__ == "__main__":
         with open(os.devnull, "wb") as sink:
             os.dup2(sink.fileno(), sys.stdout.fileno())
         sys.exit(1)
-    except ValueError as error:
+    except (ValueError, psycopg.OperationalError) as error:
         parser.exit(1, f"{error}\n")
