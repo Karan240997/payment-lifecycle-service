@@ -37,6 +37,7 @@ jobs:
           PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --audit-export > audit-export.json
           diff -u evidence/audit-export.json audit-export.json
           PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --audit-stall > stalled-export.json
+          PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --audit-publish > atomic-publish.json
           for strategy in MERCHANT PAYMENT; do
             PAYMENTS_LOCK_MODE="$strategy" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --receipt-drift
           done
@@ -60,4 +61,11 @@ jobs:
         with:
           name: stalled-export
           path: stalled-export.json
+          if-no-files-found: error
+
+      - name: Preserve atomic file publication observations
+        uses: actions/upload-artifact@v4
+        with:
+          name: atomic-publish
+          path: atomic-publish.json
           if-no-files-found: error

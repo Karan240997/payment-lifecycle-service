@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in
   "") runner=scripts/drill.py ;;
+  --audit-publish) export SNAPSHOT_DRILL_DISPOSABLE=1; runner=scripts/atomic_export_drill.py ;;
   --audit-stall) export SNAPSHOT_DRILL_DISPOSABLE=1; runner=scripts/stalled_export_drill.py ;;
   --audit-export) export SNAPSHOT_DRILL_DISPOSABLE=1; runner=scripts/export_drill.py ;;
   --audit-snapshot) export SNAPSHOT_DRILL_DISPOSABLE=1; runner=scripts/snapshot_drill.py ;;
@@ -13,7 +14,7 @@ case "${1:-}" in
   --reconcile-counters) runner=scripts/payment_counter_drill.py ;;
   --receipt-drift) runner=scripts/receipt_drift.py ;;
   --two-instance) runner=scripts/two_instance.py ;;
-  *) echo "Usage: $0 [--two-instance|--receipt-drift|--reconcile-finalized|--reconcile-ledger|--reconcile-counters|--reconcile-authorizations|--audit-snapshot|--audit-export|--audit-stall]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [--two-instance|--receipt-drift|--reconcile-finalized|--reconcile-ledger|--reconcile-counters|--reconcile-authorizations|--audit-snapshot|--audit-export|--audit-stall|--audit-publish]" >&2; exit 2 ;;
 esac
 BIN="${PG_BIN:-$(pg_config --bindir)}"
 DIR=$(mktemp -d)

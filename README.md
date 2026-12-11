@@ -304,3 +304,38 @@ The observations include polling and scheduling delay. The GitHub Actions
 `stalled-export` artifact records the measurements from each hosted run.
 
 [Local observations](evidence/stalled-export-local.json)
+
+### Publish a verified audit file atomically
+
+```sh
+python3 scripts/snapshot_audit.py --ndjson --publish ./reports/current.ndjson
+```
+
+Use an existing, trusted directory on a local filesystem with atomic replacement
+and directory fsync support. Each publisher streams into a unique mode-0600
+temporary file in that directory, closes its read-only database snapshot, verifies
+the file's completion trailer and SHA-256, fsyncs the file, replaces the named
+destination, then fsyncs the directory. Success writes nothing to stdout. A
+replacement carries the private staging file's permissions and ownership. Existing
+readers keep their open inode. New opens see the last successful rename. An older
+database snapshot can finish last and replace a newer export.
+
+A failure before replacement leaves the last published file accessible and the
+publisher cleans up its staging file on handled errors. SIGKILL or a system
+crash can leave a private `.snapshot-audit-*.tmp` file. After confirming the
+writer has exited, remove its abandoned file. A directory-sync failure returns
+an error after replacement: the verified new file is visible and its survival
+across a crash is uncertain. Successful fsync calls request persistence from
+the operating system. The drill tests live process death and visibility; physical
+power loss, network filesystems and object storage require separate validation.
+
+Use `PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --audit-publish`
+on Linux. Set `TMPDIR` to an existing directory on the chosen filesystem.
+The drill blocks the second audit query after staging has begun, terminates
+a database backend, kills a publisher, and lets two concurrent publishers
+finish in reverse snapshot order. The benchmark alternates three pairs of
+verified publication and ordinary stdout redirection on 20,000 synthetic
+findings. Redirection skips verification and fsync. The `atomic-publish` CI
+artifact records the hosted runner's independent observations.
+
+[Local publication measurements](evidence/atomic-publish-local.json)

@@ -1,0 +1,35 @@
+{
+  "postgres": 160002,
+  "linux_release": "6.18.64",
+  "filesystem": "ext4",
+  "benchmark_findings": 20000,
+  "benchmark_bytes": 3569063,
+  "staging_files_after_interruption": {
+    "terminate_backend": 0,
+    "kill_process": 1
+  },
+  "concurrent_complete_opens": {
+    "older": 194,
+    "newer": 29
+  },
+  "open_descriptor_retained_newer_snapshot": true,
+  "last_rename_installed_older_snapshot": true,
+  "three_alternating_pairs": {
+    "redirect": {
+      "wall_ms": [
+        453.9,
+        426.8,
+        332.2
+      ],
+      "median_ms": 426.8
+    },
+    "publish": {
+      "wall_ms": [
+        745.2,
+        546.4,
+        530.9
+      ],
+      "median_ms": 546.4
+    }
+  }
+}
