@@ -1,0 +1,45 @@
+{
+  "postgres": 160002,
+  "linux_release": "6.18.64",
+  "idle_budget_ms": 600,
+  "observation_poll_ms": 25,
+  "fetch_size": 128,
+  "export_bytes": 3569063,
+  "reference": {
+    "type": "complete",
+    "counts": {
+      "receipts": 20000,
+      "postings": 0,
+      "counters": 0,
+      "authorizations": 0
+    },
+    "sha256": "ac0ca2a84acdd88162a34b8a57f4fb53b2d3a383735e3a93b54a6cab63d455a0"
+  },
+  "uncapped_still_pinned": {
+    "observed_ms_from_first_finding": 1205.6,
+    "exit_ms_after_drain_started": 279.2,
+    "pipe_bytes": 4096,
+    "exit_code": 0
+  },
+  "capped_first_observed_released": [
+    {
+      "observed_ms_from_first_finding": 613.6,
+      "exit_ms_after_drain_started": 39.0,
+      "pipe_bytes": 4096,
+      "exit_code": 1
+    },
+    {
+      "observed_ms_from_first_finding": 605.4,
+      "exit_ms_after_drain_started": 33.6,
+      "pipe_bytes": 4096,
+      "exit_code": 1
+    },
+    {
+      "observed_ms_from_first_finding": 604.1,
+      "exit_ms_after_drain_started": 27.2,
+      "pipe_bytes": 4096,
+      "exit_code": 1
+    }
+  ],
+  "paced_reader_complete_ms": 2218.2
+}
