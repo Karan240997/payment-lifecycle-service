@@ -1,0 +1,85 @@
+{
+  "postgres": 160002,
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+  "kernel": "6.18.64",
+  "lock_mode": "PAYMENT",
+  "primary_backlog": 240,
+  "other_backlog": 117,
+  "batch_limit": 100,
+  "paired_drains": {
+    "single": {
+      "trials": [
+        {
+          "wall_ms": 99.95,
+          "rounds_including_empty_probe": 4,
+          "relay_calls": 4,
+          "new_effects": 240,
+          "acknowledgements": 240
+        },
+        {
+          "wall_ms": 68.77,
+          "rounds_including_empty_probe": 4,
+          "relay_calls": 4,
+          "new_effects": 240,
+          "acknowledgements": 240
+        },
+        {
+          "wall_ms": 47.03,
+          "rounds_including_empty_probe": 4,
+          "relay_calls": 4,
+          "new_effects": 240,
+          "acknowledgements": 240
+        }
+      ],
+      "median_wall_ms": 68.77
+    },
+    "dual": {
+      "trials": [
+        {
+          "wall_ms": 209.92,
+          "rounds_including_empty_probe": 4,
+          "relay_calls": 8,
+          "new_effects": 240,
+          "acknowledgements": 240
+        },
+        {
+          "wall_ms": 301.64,
+          "rounds_including_empty_probe": 4,
+          "relay_calls": 8,
+          "new_effects": 240,
+          "acknowledgements": 240
+        },
+        {
+          "wall_ms": 165.6,
+          "rounds_including_empty_probe": 4,
+          "relay_calls": 8,
+          "new_effects": 240,
+          "acknowledgements": 240
+        }
+      ],
+      "median_wall_ms": 209.92
+    }
+  },
+  "recovery": {
+    "deliberate_lost_ack": {
+      "acknowledged": 0,
+      "newEffects": 1,
+      "ackDropped": true
+    },
+    "workers_blocked_after_sink_commit": 2,
+    "killed_worker_exit": -9,
+    "primary_delivery_attempts": 242,
+    "primary_distinct_effects": 240,
+    "primary_acknowledgements": 240,
+    "other_effects_after_primary_drain": 0,
+    "other_acknowledgements_after_primary_drain": 0,
+    "other_tenant_final_drain": {
+      "wall_ms": 276.44,
+      "rounds_including_empty_probe": 3,
+      "relay_calls": 3,
+      "new_effects": 117,
+      "acknowledgements": 117
+    },
+    "final_exact_event_ids_checked": 357
+  }
+}

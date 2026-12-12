@@ -20,7 +20,7 @@ JAR = ROOT / "target/payment-lifecycle-service-0.1.0.jar"
 PAYMENTS = int(os.environ.get("DRILL_PAYMENT_COUNT", "64"))
 DELAY_MS = int(os.environ.get("DRILL_PROCESSOR_DELAY_MS", "0"))
 WORKERS = 16
-OPS = "/v1/merchants/demo-merchant"
+DEFAULT_MERCHANT = "demo-merchant"
 
 
 def require(test, reason):
@@ -32,7 +32,7 @@ def quantile(values, q):
     return sorted(values)[math.ceil(len(values) * q) - 1]
 
 
-def send(port, path, method="GET", payload=None, key=None, fault=None):
+def send(port, path, method="GET", payload=None, key=None, fault=None, merchant=DEFAULT_MERCHANT):
     headers = {}
     if key is not None:
         headers["Idempotency-Key"] = key
@@ -41,7 +41,7 @@ def send(port, path, method="GET", payload=None, key=None, fault=None):
     if payload is not None:
         headers["Content-Type"] = "application/json"
     body = json.dumps(payload).encode() if payload is not None else None
-    call = request.Request(f"http://127.0.0.1:{port}{OPS}{path}", data=body, method=method, headers=headers)
+    call = request.Request(f"http://127.0.0.1:{port}/v1/merchants/{merchant}{path}", data=body, method=method, headers=headers)
     client = request.build_opener(request.ProxyHandler({}))
     try:
         with client.open(call, timeout=30) as result:
