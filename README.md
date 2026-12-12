@@ -381,3 +381,46 @@ real publisher. A separate process confirms it holds the kernel lock before
 SIGKILL. The workflow saves the results in the `generation-results` artifact.
 
 [Local race and timing results](evidence/conditional-publish-local.json)
+
+### Recover an outbox relay across two service instances
+
+Build the app and install the audit dependency, then run the disposable drill:
+
+```sh
+mvn -q package
+python3 -m pip install -r requirements-audit.txt
+PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --relay-recovery
+```
+
+Two Spring Boot JVMs share one local PostgreSQL database in payment-lock mode.
+The drill authorizes 240 payments for one merchant and 117 for a second merchant
+through the HTTP API. Each successful authorization produces one outbox event.
+Every final check compares operation, outbox and inbox IDs with the identifiers
+returned by the API. The receiver and processor use the lab's simulated stores.
+
+In the recovery case, the first worker deliberately loses an acknowledgement.
+A database row lock then pauses both workers on a different event after the
+inbox has committed but before the outbox can record its acknowledgement.
+The drill confirms both SQL waits, kills the first JVM, releases the row lock
+and drains the first tenant through the survivor. A disposable trigger counts
+attempted inbox inserts, including conflicts on an existing event ID. The
+second tenant is checked before its own drain runs.
+
+The benchmark runs before the trigger is installed. Both JVMs remain warm.
+It restores the same 240 primary event IDs between trials, warms up both modes,
+then alternates three pairs of single- and dual-relay drains. Each dual round
+starts one HTTP call per JVM. Wall time includes the final empty poll. Setup,
+backlog resets and correctness checks are outside the timer. The service keeps
+its existing batch size of 100. Workload size, the shared host and simulated
+downstream latency limit how far these timings generalize.
+
+[Local relay observations](evidence/relay-recovery-local.json) ·
+[Two-instance relay milestone](https://github.com/Karan240997/payment-lifecycle-service/issues/24)
+
+On local PostgreSQL 16.2, the recovery run recorded 242 delivery attempts for
+240 primary events, with exactly 240 inbox effects and 240 acknowledgements.
+All 117 peer events remained pending until their own relay ran. On the same
+240-event backlog, median drain time was 68.77 ms with one worker and 209.92 ms
+with two. The two-worker run issued eight HTTP calls versus four per single
+run. These timings measure the current overlapping batch selection and shared
+database under this fixture; they do not establish a throughput advantage.

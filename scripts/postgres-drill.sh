@@ -14,8 +14,9 @@ case "${1:-}" in
   --reconcile-authorizations) runner=scripts/authorization_drill.py ;;
   --reconcile-counters) runner=scripts/payment_counter_drill.py ;;
   --receipt-drift) runner=scripts/receipt_drift.py ;;
+  --relay-recovery) export RELAY_DRILL_DISPOSABLE=1 PAYMENTS_LOCK_MODE=PAYMENT; runner=scripts/relay_recovery.py ;;
   --two-instance) runner=scripts/two_instance.py ;;
-  *) echo "Usage: $0 [--two-instance|--receipt-drift|--reconcile-finalized|--reconcile-ledger|--reconcile-counters|--reconcile-authorizations|--audit-snapshot|--audit-export|--audit-stall|--audit-publish|--audit-generation]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [--two-instance|--receipt-drift|--reconcile-finalized|--reconcile-ledger|--reconcile-counters|--reconcile-authorizations|--audit-snapshot|--audit-export|--audit-stall|--audit-publish|--audit-generation|--relay-recovery]" >&2; exit 2 ;;
 esac
 BIN="${PG_BIN:-$(pg_config --bindir)}"
 DIR=$(mktemp -d)
