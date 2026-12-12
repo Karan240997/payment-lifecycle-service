@@ -424,3 +424,63 @@ All 117 peer events remained pending until their own relay ran. On the same
 with two. The two-worker run issued eight HTTP calls versus four per single
 run. These timings measure the current overlapping batch selection and shared
 database under this fixture; they do not establish a throughput advantage.
+
+### Compare bounded PostgreSQL relay leases
+
+The existing overlap strategy remains the default. To enable leases, run the
+PostgreSQL-backed service with `--payments.relay-mode=LEASED`. Each relay call
+selects up to 100 pending events for its merchant in event-ID order, skips
+rows locked by another claim transaction, assigns a fresh UUID, and commits
+before contacting the receiving inbox. The lease expires on PostgreSQL's clock.
+`--payments.relay-lease-ms=30000` is the default duration. A claim has no
+heartbeat or renewal. A later relay call may claim expired events with a new
+token. The HTTP relay remains caller-driven: when all pending events have live
+claims, a zero-ack response is an idle poll and the caller must poll again
+after expiry if a worker died.
+
+The inbox commits independently and deduplicates by event ID. Acknowledgement
+locks the outbox row, checks its token and expiry against database time, and
+clears the lease when it succeeds. A worker that loses ownership stops its
+batch on the first rejected acknowledgement. It can still reach the sink
+before learning it lost ownership, so duplicate delivery attempts are expected.
+The default relay from this version skips live leases; the experiment uses
+one configured strategy at a time. Existing outbox rows start without a lease
+through an additive schema migration. Old binaries that ignore lease columns
+should be drained before enabling leases.
+
+```sh
+mvn -q package
+python3 -m pip install -r requirements-audit.txt
+PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --relay-leases
+```
+
+Four JVMs serve two strategies against one disposable PostgreSQL database in
+payment-lock mode. For 240 and 960 HTTP-created payment events, the drill warms
+every configuration and runs three matched blocks with rotating order. Each
+configuration drains the same event IDs with one worker or two, including the
+final empty poll. All timed paths have the same receiver-side attempt counter;
+an additional observer records lease writes. A second connection samples lock
+waiters every 25 ms. Samples can miss short waits; they do not measure total
+time blocked. The processor and downstream inbox are lab simulations on the
+same host. The drill also kills a JVM immediately after claim and again after
+one sink commit, then lets a delayed old owner return during a replacement
+claim. Each recovery checks outbox and inbox IDs and preserves the peer tenant's
+117 pending events until its explicit drain. After SIGKILL, PostgreSQL can still
+finish an acknowledgement it had already received. The drill observes its
+commit status before retrying and checks the remaining redeliveries against
+that observed outcome.
+
+[Local paired trials and fault evidence](evidence/relay-leases-local.json)
+
+Local PostgreSQL 16.2 median wall times in milliseconds (three trials):
+
+| Events | Overlap, one worker | Leased, one worker | Overlap, two workers | Leased, two workers |
+| ---: | ---: | ---: | ---: | ---: |
+| 240 | 117.42 | 156.51 | 153.07 | 144.01 |
+| 960 | 335.18 | 490.09 | 421.74 | 318.19 |
+
+At 960 events, median two-worker sink attempts fell from 1,918 to 960 with
+leases. Single-worker elapsed time increased at both sizes. The default stays
+on overlap given that tradeoff, three trials per configuration, and the
+same-host synthetic sink. In the nine-event stale-owner drill, the returning
+worker acknowledged zero events and the replacement acknowledged all nine.

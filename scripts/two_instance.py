@@ -71,7 +71,7 @@ def terminate(process, hard=False):
 
 
 @contextmanager
-def service(log_dir, name):
+def service(log_dir, name, *options):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -81,7 +81,7 @@ def service(log_dir, name):
     with log.open("w") as output:
         proc = subprocess.Popen(["java", "-jar", str(JAR), f"--server.port={port}",
                                  "--payments.lock-mode="+env.get("PAYMENTS_LOCK_MODE","MERCHANT"),
-                                 f"--payments.demo-processor-reply-delay-ms={DELAY_MS}"], env=env, cwd=log_dir,
+                                 f"--payments.demo-processor-reply-delay-ms={DELAY_MS}", *options], env=env, cwd=log_dir,
                                 stdout=output, stderr=subprocess.STDOUT)
         try:
             deadline = time.monotonic() + 70
