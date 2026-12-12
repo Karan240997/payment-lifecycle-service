@@ -36,12 +36,20 @@ public class Lifecycle {
     private final JdbcTemplate db;
     private final TransactionTemplate tx;
     enum LockMode { MERCHANT, PAYMENT }
+    enum RelayMode { OVERLAP, LEASED }
+    private final RelayMode relayMode;
+    private final int relayLeaseMs;
     private final LockMode mode;
     private final int processorReplyDelayMs;
 
     Lifecycle(JdbcTemplate db, PlatformTransactionManager tx,
               @Value("${payments.lock-mode:MERCHANT}") LockMode mode,
-              @Value("${payments.demo-processor-reply-delay-ms:0}") int processorReplyDelayMs) {
+              @Value("${payments.demo-processor-reply-delay-ms:0}") int processorReplyDelayMs,
+              @Value("${payments.relay-mode:OVERLAP}") RelayMode relayMode,
+              @Value("${payments.relay-lease-ms:30000}") int relayLeaseMs) {
+        if (relayLeaseMs < 1) throw new IllegalArgumentException("relay lease must be positive");
+        this.relayMode = relayMode;
+        this.relayLeaseMs = relayLeaseMs;
         if (processorReplyDelayMs < 0 || processorReplyDelayMs > 1000)
             throw new IllegalArgumentException("processor reply delay must be between 0 and 1000 ms");
         this.processorReplyDelayMs = processorReplyDelayMs;
@@ -232,12 +240,52 @@ public class Lifecycle {
         return op.state().equals("SUCCEEDED") ? result(op) : finish(op,"none");
     }
     static Result result(Op op) { return new Result(op.id(),op.payment(),op.kind(),op.state(),op.amount(),op.currency()); }
+    private List<String> relayBatch(String merchant, String claim) {
+        if (claim == null) {
+            return db.queryForList("""
+                    SELECT o.event_id FROM outbox o JOIN operations p ON p.id=o.event_id
+                    WHERE p.merchant=? AND NOT o.acknowledged
+                      AND (o.lease_until IS NULL OR o.lease_until <= CURRENT_TIMESTAMP)
+                    ORDER BY o.event_id LIMIT 100
+                    """, String.class, merchant);
+        }
+        // One short transaction. The receiver runs only after this transaction commits.
+        return tx.execute(st -> db.queryForList("""
+                WITH ready AS (
+                    SELECT o.event_id FROM outbox o JOIN operations p ON p.id=o.event_id
+                    WHERE p.merchant=? AND NOT o.acknowledged
+                      AND (o.lease_until IS NULL OR o.lease_until <= statement_timestamp())
+                    ORDER BY o.event_id LIMIT 100 FOR UPDATE OF o SKIP LOCKED
+                ), claimed AS (
+                    UPDATE outbox o SET lease_token=?,
+                        lease_until=statement_timestamp() + (? * interval '1 millisecond')
+                    FROM ready WHERE o.event_id=ready.event_id RETURNING o.event_id
+                ) SELECT event_id FROM claimed ORDER BY event_id
+                """, String.class, merchant, claim, relayLeaseMs));
+    }
+
+    private int acknowledge(String id, String claim) {
+        if (claim == null) {
+            return db.update("""
+                    UPDATE outbox SET acknowledged=TRUE, lease_token=NULL, lease_until=NULL
+                    WHERE event_id=? AND NOT acknowledged
+                      AND (lease_until IS NULL OR lease_until <= CURRENT_TIMESTAMP)
+                    """, id);
+        }
+        // Check the database clock *after* the row lock is acquired, including after a lock wait.
+        return db.update("""
+                WITH owned AS MATERIALIZED (
+                    SELECT event_id, lease_until FROM outbox WHERE event_id=? AND lease_token=?
+                      AND NOT acknowledged FOR UPDATE
+                ) UPDATE outbox o SET acknowledged=TRUE, lease_token=NULL, lease_until=NULL
+                FROM owned WHERE o.event_id=owned.event_id AND owned.lease_until > clock_timestamp()
+                """, id, claim);
+    }
+
     public Map<String,Object> relay(String merchant,boolean loseAck) {
         token(merchant,48);
-        List<String> pending=db.queryForList("""
-                SELECT o.event_id FROM outbox o JOIN operations p ON p.id=o.event_id
-                WHERE p.merchant=? AND NOT o.acknowledged ORDER BY o.event_id LIMIT 100
-                """,String.class,merchant);
+        String claim = relayMode == RelayMode.LEASED ? UUID.randomUUID().toString() : null;
+        List<String> pending = relayBatch(merchant, claim);
         int accepted=0,acked=0;
         for (String id:pending) {
             // Independently committed sink. At-least-once delivery; event_id is the deduplication key.
@@ -249,7 +297,9 @@ public class Lifecycle {
                 return db.update("INSERT INTO inbox(event_id) VALUES (?)",id);
             });
             if (loseAck) break;
-            acked+=db.update("UPDATE outbox SET acknowledged=TRUE WHERE event_id=? AND NOT acknowledged",id);
+            int updated = acknowledge(id, claim);
+            acked += updated;
+            if (claim != null && updated == 0) break;
         }
         return Map.of("newEffects",accepted,"acknowledged",acked,"ackDropped",loseAck&&!pending.isEmpty());
     }

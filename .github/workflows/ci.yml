@@ -40,6 +40,7 @@ jobs:
           PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --audit-publish > atomic-publish.json
           PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --audit-generation > generation-results.json
           PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --relay-recovery > relay-recovery.json
+          PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --relay-leases > relay-leases.json
           for strategy in MERCHANT PAYMENT; do
             PAYMENTS_LOCK_MODE="$strategy" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --receipt-drift
           done
@@ -84,4 +85,11 @@ jobs:
         with:
           name: relay-recovery
           path: relay-recovery.json
+          if-no-files-found: error
+
+      - name: Preserve bounded-lease comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: relay-leases
+          path: relay-leases.json
           if-no-files-found: error

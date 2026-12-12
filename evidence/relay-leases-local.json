@@ -1,0 +1,451 @@
+{
+  "postgres": 160002,
+  "batch_limit": 100,
+  "benchmark_lease_ms": 30000,
+  "failure_lease_ms": 2500,
+  "lock_poll_ms": 25.0,
+  "comparisons": {
+    "240": {
+      "overlap_single": {
+        "trials": [
+          {
+            "wall_ms": 117.42,
+            "rounds_including_empty_probe": 4,
+            "relay_calls": 4,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 240,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 5,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 124.09,
+            "rounds_including_empty_probe": 4,
+            "relay_calls": 4,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 240,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 5,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 93.5,
+            "rounds_including_empty_probe": 4,
+            "relay_calls": 4,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 240,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 4,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          }
+        ],
+        "median_ms": 117.42,
+        "median_attempts": 240
+      },
+      "overlap_dual": {
+        "trials": [
+          {
+            "wall_ms": 181.39,
+            "rounds_including_empty_probe": 4,
+            "relay_calls": 8,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 470,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 230,
+            "attempts_per_event": 1.9583,
+            "lock_samples": 7,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 153.07,
+            "rounds_including_empty_probe": 4,
+            "relay_calls": 8,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 464,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 224,
+            "attempts_per_event": 1.9333,
+            "lock_samples": 6,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 142.77,
+            "rounds_including_empty_probe": 4,
+            "relay_calls": 8,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 462,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 222,
+            "attempts_per_event": 1.925,
+            "lock_samples": 6,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          }
+        ],
+        "median_ms": 153.07,
+        "median_attempts": 464
+      },
+      "leased_single": {
+        "trials": [
+          {
+            "wall_ms": 156.51,
+            "rounds_including_empty_probe": 4,
+            "relay_calls": 4,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 240,
+            "first_claims": 240,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 6,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 171.32,
+            "rounds_including_empty_probe": 4,
+            "relay_calls": 4,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 240,
+            "first_claims": 240,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 7,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 147.82,
+            "rounds_including_empty_probe": 4,
+            "relay_calls": 4,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 240,
+            "first_claims": 240,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 6,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          }
+        ],
+        "median_ms": 156.51,
+        "median_attempts": 240
+      },
+      "leased_dual": {
+        "trials": [
+          {
+            "wall_ms": 144.01,
+            "rounds_including_empty_probe": 3,
+            "relay_calls": 6,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 240,
+            "first_claims": 240,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 6,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 203.71,
+            "rounds_including_empty_probe": 3,
+            "relay_calls": 6,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 240,
+            "first_claims": 240,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 8,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 117.22,
+            "rounds_including_empty_probe": 3,
+            "relay_calls": 6,
+            "new_effects": 240,
+            "acknowledgements": 240,
+            "attempts": 240,
+            "first_claims": 240,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 5,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          }
+        ],
+        "median_ms": 144.01,
+        "median_attempts": 240
+      }
+    },
+    "960": {
+      "overlap_single": {
+        "trials": [
+          {
+            "wall_ms": 335.18,
+            "rounds_including_empty_probe": 11,
+            "relay_calls": 11,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 960,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 13,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 352.9,
+            "rounds_including_empty_probe": 11,
+            "relay_calls": 11,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 960,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 14,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 319.55,
+            "rounds_including_empty_probe": 11,
+            "relay_calls": 11,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 960,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 13,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          }
+        ],
+        "median_ms": 335.18,
+        "median_attempts": 960
+      },
+      "overlap_dual": {
+        "trials": [
+          {
+            "wall_ms": 421.74,
+            "rounds_including_empty_probe": 11,
+            "relay_calls": 22,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 1918,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 958,
+            "attempts_per_event": 1.9979,
+            "lock_samples": 16,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 385.77,
+            "rounds_including_empty_probe": 11,
+            "relay_calls": 22,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 1920,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 960,
+            "attempts_per_event": 2.0,
+            "lock_samples": 15,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 447.6,
+            "rounds_including_empty_probe": 11,
+            "relay_calls": 22,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 1896,
+            "first_claims": 0,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 936,
+            "attempts_per_event": 1.975,
+            "lock_samples": 17,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          }
+        ],
+        "median_ms": 421.74,
+        "median_attempts": 1918
+      },
+      "leased_single": {
+        "trials": [
+          {
+            "wall_ms": 490.09,
+            "rounds_including_empty_probe": 11,
+            "relay_calls": 11,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 960,
+            "first_claims": 960,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 19,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 546.63,
+            "rounds_including_empty_probe": 11,
+            "relay_calls": 11,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 960,
+            "first_claims": 960,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 20,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 395.72,
+            "rounds_including_empty_probe": 11,
+            "relay_calls": 11,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 960,
+            "first_claims": 960,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 16,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          }
+        ],
+        "median_ms": 490.09,
+        "median_attempts": 960
+      },
+      "leased_dual": {
+        "trials": [
+          {
+            "wall_ms": 390.18,
+            "rounds_including_empty_probe": 6,
+            "relay_calls": 12,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 960,
+            "first_claims": 960,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 15,
+            "samples_with_lock_waiters": 1,
+            "max_lock_waiters": 1
+          },
+          {
+            "wall_ms": 318.19,
+            "rounds_including_empty_probe": 6,
+            "relay_calls": 12,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 960,
+            "first_claims": 960,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 12,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          },
+          {
+            "wall_ms": 309.38,
+            "rounds_including_empty_probe": 6,
+            "relay_calls": 12,
+            "new_effects": 960,
+            "acknowledgements": 960,
+            "attempts": 960,
+            "first_claims": 960,
+            "expired_reclaims": 0,
+            "ids_attempted_by_both_workers": 0,
+            "attempts_per_event": 1.0,
+            "lock_samples": 12,
+            "samples_with_lock_waiters": 0,
+            "max_lock_waiters": 0
+          }
+        ],
+        "median_ms": 318.19,
+        "median_attempts": 960
+      }
+    }
+  },
+  "cuts": {
+    "before_sink": {
+      "attempts": 9,
+      "first_claims": 9,
+      "expired_reclaims": 9,
+      "ids_attempted_by_both_workers": 0,
+      "inbox_effects_before_kill": 0,
+      "acks_committed_before_retry": 0,
+      "killed_exit": -9
+    },
+    "after_sink": {
+      "attempts": 9,
+      "first_claims": 9,
+      "expired_reclaims": 8,
+      "ids_attempted_by_both_workers": 0,
+      "inbox_effects_before_kill": 1,
+      "acks_committed_before_retry": 1,
+      "killed_exit": -9
+    },
+    "stale_return": {
+      "attempts": 10,
+      "first_claims": 9,
+      "expired_reclaims": 9,
+      "ids_attempted_by_both_workers": 1,
+      "stale_acknowledgements": 0,
+      "replacement_acknowledgements": 9
+    }
+  },
+  "peer_events_untouched_until_explicit_drain": 117,
+  "exact_final_event_ids_checked": 1086
+}

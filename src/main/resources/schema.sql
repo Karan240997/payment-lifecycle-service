@@ -38,5 +38,8 @@ CREATE TABLE IF NOT EXISTS outbox (
 CREATE TABLE IF NOT EXISTS inbox (
   event_id VARCHAR(40) PRIMARY KEY, received_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+-- Additive migration for existing files/databases created before lease support.
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS lease_token VARCHAR(36);
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS lease_until TIMESTAMP WITH TIME ZONE;
 CREATE INDEX IF NOT EXISTS outbox_ready ON outbox(acknowledged,event_id);
 CREATE INDEX IF NOT EXISTS operations_payment ON operations(merchant,payment,operation_state);
