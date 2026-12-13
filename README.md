@@ -484,3 +484,58 @@ leases. Single-worker elapsed time increased at both sizes. The default stays
 on overlap given that tradeoff, three trials per configuration, and the
 same-host synthetic sink. In the nine-event stale-owner drill, the returning
 worker acknowledged zero events and the replacement acknowledged all nine.
+
+### Keep slow sink calls inside a fixed relay lease
+
+For a PostgreSQL service using `--payments.relay-mode=LEASED`, set
+`--payments.relay-claim-size=4` to acquire at most four events in one call.
+The allowed range is 1–100, with 100 as the default. The claim size applies
+only to leased relay calls. Take more batches by polling the same endpoint.
+The tradeoff is more HTTP calls and claim transactions for a shorter queue
+of sink calls behind each database-clock deadline.
+
+Each batch gets one token and one fixed expiry. No worker can extend the
+deadline. After a crash, the extra time until an abandoned row becomes
+eligible is at most the remainder of its configured lease. The next polling
+interval, database work and sink latency add to time until acknowledgement.
+A worker whose individual sink call outlasts the lease can still deliver an
+effect, then fail its acknowledgement. The successor may redeliver using
+the same inbox deduplication key.
+
+```sh
+mvn -q package
+python3 -m pip install -r requirements-audit.txt
+PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --relay-slow-sink
+```
+
+The drill warms both claim sizes and runs three alternating pairs using
+identical sets of 32 synthetic payment events, a 400 ms lease, and an injected
+35 ms delay on every attempted inbox insert. A database observer records each
+event's committed invocation count, expired reclaims and acknowledgement
+update timestamp. Per-event acknowledgement lag starts at the database
+timestamp before the first drain request; drain time is measured independently
+by the HTTP client. The observer and same-host PostgreSQL sleep are active for
+both modes. An external sink can have variable latency and independent failure
+modes.
+
+Separate four-event cases use a two-second lease. One JVM is killed before
+sink commit and a second case resumes a stalled live worker after a new token
+is installed. Each case verifies the final event IDs and keeps the peer
+merchant's 11 events pending until its own drain. The hosted workflow stores
+its raw observations in the `relay-slow-sink` artifact.
+
+Local PostgreSQL 16.2 medians across three paired runs were:
+
+| Claim cap | HTTP calls | Attempted inserts | Expired row reclaims | p95 acknowledgement lag | Drain time |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 4 | 35 | 36 | 1,295.74 ms | 1,333.93 ms |
+| 4 | 8 | 32 | 0 | 1,228.83 ms | 1,267.59 ms |
+
+Each run produced 32 unique effects. A row can be reclaimed multiple times
+while waiting behind other events; reclaim count includes those rows even
+before their first sink attempt. The smaller cap doubled HTTP requests here.
+After SIGKILL, 1,920.89 ms remained on the fault lease. The first replacement
+claim was observed 8.84 ms after database expiry. The stalled owner
+acknowledged zero and its replacement acknowledged all four events.
+
+[Local observations, including per-event timings](evidence/relay-slow-sink-local.json)

@@ -39,6 +39,7 @@ public class Lifecycle {
     enum RelayMode { OVERLAP, LEASED }
     private final RelayMode relayMode;
     private final int relayLeaseMs;
+    private final int relayClaimSize;
     private final LockMode mode;
     private final int processorReplyDelayMs;
 
@@ -46,7 +47,11 @@ public class Lifecycle {
               @Value("${payments.lock-mode:MERCHANT}") LockMode mode,
               @Value("${payments.demo-processor-reply-delay-ms:0}") int processorReplyDelayMs,
               @Value("${payments.relay-mode:OVERLAP}") RelayMode relayMode,
-              @Value("${payments.relay-lease-ms:30000}") int relayLeaseMs) {
+              @Value("${payments.relay-lease-ms:30000}") int relayLeaseMs,
+              @Value("${payments.relay-claim-size:100}") int relayClaimSize) {
+        if (relayClaimSize < 1 || relayClaimSize > 100)
+            throw new IllegalArgumentException("relay claim size must be between 1 and 100");
+        this.relayClaimSize = relayClaimSize;
         if (relayLeaseMs < 1) throw new IllegalArgumentException("relay lease must be positive");
         this.relayMode = relayMode;
         this.relayLeaseMs = relayLeaseMs;
@@ -255,13 +260,13 @@ public class Lifecycle {
                     SELECT o.event_id FROM outbox o JOIN operations p ON p.id=o.event_id
                     WHERE p.merchant=? AND NOT o.acknowledged
                       AND (o.lease_until IS NULL OR o.lease_until <= statement_timestamp())
-                    ORDER BY o.event_id LIMIT 100 FOR UPDATE OF o SKIP LOCKED
+                    ORDER BY o.event_id LIMIT ? FOR UPDATE OF o SKIP LOCKED
                 ), claimed AS (
                     UPDATE outbox o SET lease_token=?,
                         lease_until=statement_timestamp() + (? * interval '1 millisecond')
                     FROM ready WHERE o.event_id=ready.event_id RETURNING o.event_id
                 ) SELECT event_id FROM claimed ORDER BY event_id
-                """, String.class, merchant, claim, relayLeaseMs));
+                """, String.class, merchant, relayClaimSize, claim, relayLeaseMs));
     }
 
     private int acknowledge(String id, String claim) {

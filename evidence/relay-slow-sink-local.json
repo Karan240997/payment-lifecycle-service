@@ -1,0 +1,1257 @@
+{
+  "postgres": 160002,
+  "sink_delay_ms": 35,
+  "lease_ms": 400,
+  "fault_lease_ms": 2000,
+  "idle_poll_ms": 25.0,
+  "paired_comparison": {
+    "cap100": {
+      "trials": [
+        {
+          "calls": 4,
+          "drain_ms": 1336.21,
+          "unique_effects": 32,
+          "attempts": 35,
+          "expired_reclaims": 36,
+          "p95_ack_ms": 1298.81,
+          "events": [
+            {
+              "id": "00d58edc-3d27-43c8-ab9d-e868c16ffa71",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 46.37
+            },
+            {
+              "id": "03c4a0c7-071e-419a-8b27-749f2d8b51f3",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 82.95
+            },
+            {
+              "id": "04eeba52-5233-490d-ae1e-7146f13045ec",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 120.63
+            },
+            {
+              "id": "05d909ae-885c-453f-8b95-7ffc86935d2d",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 159.7
+            },
+            {
+              "id": "17151b46-e8d8-4aba-a07c-1803ac071faf",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 207.69
+            },
+            {
+              "id": "17862d40-7c40-4b09-8dbb-12cd4bd7ce9e",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 245.1
+            },
+            {
+              "id": "1dc47d76-a887-4b25-b980-3fb9f93b8c06",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 281.73
+            },
+            {
+              "id": "2a44a214-df2b-41e4-b907-f4e6c3cacb52",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 318.42
+            },
+            {
+              "id": "385e896a-1197-4880-8987-917aecf06172",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 354.96
+            },
+            {
+              "id": "3da2ba46-7948-47c2-89ef-0dd1a0e56c2a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 391.73
+            },
+            {
+              "id": "4005e619-4a02-4b5e-938c-e4c310fa96fc",
+              "attempts": 2,
+              "expired_reclaims": 1,
+              "ack_ms": 475.72
+            },
+            {
+              "id": "5bb389dc-62be-4daf-a947-231ecdacdf3a",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 512.02
+            },
+            {
+              "id": "61cd01f3-bb52-40dd-8bb1-b73ed27a13e2",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 548.3
+            },
+            {
+              "id": "67c9625b-96ee-43a4-b357-73a030e693ce",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 585.28
+            },
+            {
+              "id": "6c803844-0e55-4426-949f-0871ca3437af",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 622.09
+            },
+            {
+              "id": "79506ed2-1bff-4b82-99ee-0ffc013eb6c4",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 658.46
+            },
+            {
+              "id": "7e05bc1f-3833-47f1-9f4e-4052e2c2794a",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 694.84
+            },
+            {
+              "id": "8980992e-7de8-4330-ad6b-3c7534998a3a",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 731.02
+            },
+            {
+              "id": "90ac5733-00fe-4268-9381-73aae41a535c",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 767.46
+            },
+            {
+              "id": "9a241208-93db-4be6-a011-dea74d838a7b",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 803.89
+            },
+            {
+              "id": "a76f7128-7852-4195-956e-40c1db1ca7a4",
+              "attempts": 2,
+              "expired_reclaims": 2,
+              "ack_ms": 883.88
+            },
+            {
+              "id": "ae5fe0d0-6e16-4827-ba66-8cbbf2d75c9c",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 920.46
+            },
+            {
+              "id": "b58d9e42-117e-4d67-bcb6-43968df952fc",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 957.08
+            },
+            {
+              "id": "b790a0da-af43-4701-bed1-d36059ce01af",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 994.13
+            },
+            {
+              "id": "b85b4f7d-34b8-4901-9750-749a2e287df0",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1030.56
+            },
+            {
+              "id": "b8d9a033-b5ad-4f96-800d-ea95a494776d",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1067.15
+            },
+            {
+              "id": "bab582f6-32d0-4db0-aa65-002453a8f136",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1103.78
+            },
+            {
+              "id": "bed7434c-1451-4832-9185-5b1162759a3e",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1140.33
+            },
+            {
+              "id": "c5497f4f-49c1-44a4-b0b3-72c1e9603038",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1177.03
+            },
+            {
+              "id": "c867f074-60df-4e2e-8d4b-cfb131e8652a",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1213.52
+            },
+            {
+              "id": "f55ea0db-fff1-4f05-b3cc-9707698950f0",
+              "attempts": 2,
+              "expired_reclaims": 3,
+              "ack_ms": 1298.81
+            },
+            {
+              "id": "f78fcce8-f994-47c7-91b1-f68ffdd3a3f7",
+              "attempts": 1,
+              "expired_reclaims": 3,
+              "ack_ms": 1335.06
+            }
+          ]
+        },
+        {
+          "calls": 4,
+          "drain_ms": 1333.93,
+          "unique_effects": 32,
+          "attempts": 35,
+          "expired_reclaims": 36,
+          "p95_ack_ms": 1295.74,
+          "events": [
+            {
+              "id": "00d58edc-3d27-43c8-ab9d-e868c16ffa71",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 42.52
+            },
+            {
+              "id": "03c4a0c7-071e-419a-8b27-749f2d8b51f3",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 78.87
+            },
+            {
+              "id": "04eeba52-5233-490d-ae1e-7146f13045ec",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 115.3
+            },
+            {
+              "id": "05d909ae-885c-453f-8b95-7ffc86935d2d",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 151.68
+            },
+            {
+              "id": "17151b46-e8d8-4aba-a07c-1803ac071faf",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 188.67
+            },
+            {
+              "id": "17862d40-7c40-4b09-8dbb-12cd4bd7ce9e",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 228.27
+            },
+            {
+              "id": "1dc47d76-a887-4b25-b980-3fb9f93b8c06",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 264.78
+            },
+            {
+              "id": "2a44a214-df2b-41e4-b907-f4e6c3cacb52",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 301.55
+            },
+            {
+              "id": "385e896a-1197-4880-8987-917aecf06172",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 337.92
+            },
+            {
+              "id": "3da2ba46-7948-47c2-89ef-0dd1a0e56c2a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 374.64
+            },
+            {
+              "id": "4005e619-4a02-4b5e-938c-e4c310fa96fc",
+              "attempts": 2,
+              "expired_reclaims": 1,
+              "ack_ms": 471.99
+            },
+            {
+              "id": "5bb389dc-62be-4daf-a947-231ecdacdf3a",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 508.47
+            },
+            {
+              "id": "61cd01f3-bb52-40dd-8bb1-b73ed27a13e2",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 544.92
+            },
+            {
+              "id": "67c9625b-96ee-43a4-b357-73a030e693ce",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 581.56
+            },
+            {
+              "id": "6c803844-0e55-4426-949f-0871ca3437af",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 618.19
+            },
+            {
+              "id": "79506ed2-1bff-4b82-99ee-0ffc013eb6c4",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 654.65
+            },
+            {
+              "id": "7e05bc1f-3833-47f1-9f4e-4052e2c2794a",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 691.13
+            },
+            {
+              "id": "8980992e-7de8-4330-ad6b-3c7534998a3a",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 727.64
+            },
+            {
+              "id": "90ac5733-00fe-4268-9381-73aae41a535c",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 764.0
+            },
+            {
+              "id": "9a241208-93db-4be6-a011-dea74d838a7b",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 800.34
+            },
+            {
+              "id": "a76f7128-7852-4195-956e-40c1db1ca7a4",
+              "attempts": 2,
+              "expired_reclaims": 2,
+              "ack_ms": 882.59
+            },
+            {
+              "id": "ae5fe0d0-6e16-4827-ba66-8cbbf2d75c9c",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 919.87
+            },
+            {
+              "id": "b58d9e42-117e-4d67-bcb6-43968df952fc",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 958.87
+            },
+            {
+              "id": "b790a0da-af43-4701-bed1-d36059ce01af",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 995.48
+            },
+            {
+              "id": "b85b4f7d-34b8-4901-9750-749a2e287df0",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1032.12
+            },
+            {
+              "id": "b8d9a033-b5ad-4f96-800d-ea95a494776d",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1069.02
+            },
+            {
+              "id": "bab582f6-32d0-4db0-aa65-002453a8f136",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1105.58
+            },
+            {
+              "id": "bed7434c-1451-4832-9185-5b1162759a3e",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1142.28
+            },
+            {
+              "id": "c5497f4f-49c1-44a4-b0b3-72c1e9603038",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1180.03
+            },
+            {
+              "id": "c867f074-60df-4e2e-8d4b-cfb131e8652a",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1216.62
+            },
+            {
+              "id": "f55ea0db-fff1-4f05-b3cc-9707698950f0",
+              "attempts": 2,
+              "expired_reclaims": 3,
+              "ack_ms": 1295.74
+            },
+            {
+              "id": "f78fcce8-f994-47c7-91b1-f68ffdd3a3f7",
+              "attempts": 1,
+              "expired_reclaims": 3,
+              "ack_ms": 1332.18
+            }
+          ]
+        },
+        {
+          "calls": 4,
+          "drain_ms": 1313.0,
+          "unique_effects": 32,
+          "attempts": 35,
+          "expired_reclaims": 36,
+          "p95_ack_ms": 1272.73,
+          "events": [
+            {
+              "id": "00d58edc-3d27-43c8-ab9d-e868c16ffa71",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 42.58
+            },
+            {
+              "id": "03c4a0c7-071e-419a-8b27-749f2d8b51f3",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 79.25
+            },
+            {
+              "id": "04eeba52-5233-490d-ae1e-7146f13045ec",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 119.52
+            },
+            {
+              "id": "05d909ae-885c-453f-8b95-7ffc86935d2d",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 156.28
+            },
+            {
+              "id": "17151b46-e8d8-4aba-a07c-1803ac071faf",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 193.19
+            },
+            {
+              "id": "17862d40-7c40-4b09-8dbb-12cd4bd7ce9e",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 229.67
+            },
+            {
+              "id": "1dc47d76-a887-4b25-b980-3fb9f93b8c06",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 266.06
+            },
+            {
+              "id": "2a44a214-df2b-41e4-b907-f4e6c3cacb52",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 302.49
+            },
+            {
+              "id": "385e896a-1197-4880-8987-917aecf06172",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 339.46
+            },
+            {
+              "id": "3da2ba46-7948-47c2-89ef-0dd1a0e56c2a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 375.97
+            },
+            {
+              "id": "4005e619-4a02-4b5e-938c-e4c310fa96fc",
+              "attempts": 2,
+              "expired_reclaims": 1,
+              "ack_ms": 454.61
+            },
+            {
+              "id": "5bb389dc-62be-4daf-a947-231ecdacdf3a",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 491.03
+            },
+            {
+              "id": "61cd01f3-bb52-40dd-8bb1-b73ed27a13e2",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 527.71
+            },
+            {
+              "id": "67c9625b-96ee-43a4-b357-73a030e693ce",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 563.94
+            },
+            {
+              "id": "6c803844-0e55-4426-949f-0871ca3437af",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 600.45
+            },
+            {
+              "id": "79506ed2-1bff-4b82-99ee-0ffc013eb6c4",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 636.99
+            },
+            {
+              "id": "7e05bc1f-3833-47f1-9f4e-4052e2c2794a",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 673.34
+            },
+            {
+              "id": "8980992e-7de8-4330-ad6b-3c7534998a3a",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 709.97
+            },
+            {
+              "id": "90ac5733-00fe-4268-9381-73aae41a535c",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 746.14
+            },
+            {
+              "id": "9a241208-93db-4be6-a011-dea74d838a7b",
+              "attempts": 1,
+              "expired_reclaims": 1,
+              "ack_ms": 782.94
+            },
+            {
+              "id": "a76f7128-7852-4195-956e-40c1db1ca7a4",
+              "attempts": 2,
+              "expired_reclaims": 2,
+              "ack_ms": 862.26
+            },
+            {
+              "id": "ae5fe0d0-6e16-4827-ba66-8cbbf2d75c9c",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 899.27
+            },
+            {
+              "id": "b58d9e42-117e-4d67-bcb6-43968df952fc",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 935.59
+            },
+            {
+              "id": "b790a0da-af43-4701-bed1-d36059ce01af",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 972.09
+            },
+            {
+              "id": "b85b4f7d-34b8-4901-9750-749a2e287df0",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1009.07
+            },
+            {
+              "id": "b8d9a033-b5ad-4f96-800d-ea95a494776d",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1045.46
+            },
+            {
+              "id": "bab582f6-32d0-4db0-aa65-002453a8f136",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1082.01
+            },
+            {
+              "id": "bed7434c-1451-4832-9185-5b1162759a3e",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1118.87
+            },
+            {
+              "id": "c5497f4f-49c1-44a4-b0b3-72c1e9603038",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1155.69
+            },
+            {
+              "id": "c867f074-60df-4e2e-8d4b-cfb131e8652a",
+              "attempts": 1,
+              "expired_reclaims": 2,
+              "ack_ms": 1192.14
+            },
+            {
+              "id": "f55ea0db-fff1-4f05-b3cc-9707698950f0",
+              "attempts": 2,
+              "expired_reclaims": 3,
+              "ack_ms": 1272.73
+            },
+            {
+              "id": "f78fcce8-f994-47c7-91b1-f68ffdd3a3f7",
+              "attempts": 1,
+              "expired_reclaims": 3,
+              "ack_ms": 1309.74
+            }
+          ]
+        }
+      ],
+      "medians": {
+        "attempts": 35,
+        "expired_reclaims": 36,
+        "drain_ms": 1333.93,
+        "p95_ack_ms": 1295.74
+      }
+    },
+    "cap4": {
+      "trials": [
+        {
+          "calls": 8,
+          "drain_ms": 1312.85,
+          "unique_effects": 32,
+          "attempts": 32,
+          "expired_reclaims": 0,
+          "p95_ack_ms": 1274.0,
+          "events": [
+            {
+              "id": "00d58edc-3d27-43c8-ab9d-e868c16ffa71",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 52.53
+            },
+            {
+              "id": "03c4a0c7-071e-419a-8b27-749f2d8b51f3",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 89.45
+            },
+            {
+              "id": "04eeba52-5233-490d-ae1e-7146f13045ec",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 126.84
+            },
+            {
+              "id": "05d909ae-885c-453f-8b95-7ffc86935d2d",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 166.03
+            },
+            {
+              "id": "17151b46-e8d8-4aba-a07c-1803ac071faf",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 215.88
+            },
+            {
+              "id": "17862d40-7c40-4b09-8dbb-12cd4bd7ce9e",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 252.44
+            },
+            {
+              "id": "1dc47d76-a887-4b25-b980-3fb9f93b8c06",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 293.16
+            },
+            {
+              "id": "2a44a214-df2b-41e4-b907-f4e6c3cacb52",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 344.12
+            },
+            {
+              "id": "385e896a-1197-4880-8987-917aecf06172",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 405.48
+            },
+            {
+              "id": "3da2ba46-7948-47c2-89ef-0dd1a0e56c2a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 442.13
+            },
+            {
+              "id": "4005e619-4a02-4b5e-938c-e4c310fa96fc",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 479.11
+            },
+            {
+              "id": "5bb389dc-62be-4daf-a947-231ecdacdf3a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 516.23
+            },
+            {
+              "id": "61cd01f3-bb52-40dd-8bb1-b73ed27a13e2",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 561.09
+            },
+            {
+              "id": "67c9625b-96ee-43a4-b357-73a030e693ce",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 597.81
+            },
+            {
+              "id": "6c803844-0e55-4426-949f-0871ca3437af",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 634.64
+            },
+            {
+              "id": "79506ed2-1bff-4b82-99ee-0ffc013eb6c4",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 671.61
+            },
+            {
+              "id": "7e05bc1f-3833-47f1-9f4e-4052e2c2794a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 714.75
+            },
+            {
+              "id": "8980992e-7de8-4330-ad6b-3c7534998a3a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 751.26
+            },
+            {
+              "id": "90ac5733-00fe-4268-9381-73aae41a535c",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 788.12
+            },
+            {
+              "id": "9a241208-93db-4be6-a011-dea74d838a7b",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 824.94
+            },
+            {
+              "id": "a76f7128-7852-4195-956e-40c1db1ca7a4",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 874.1
+            },
+            {
+              "id": "ae5fe0d0-6e16-4827-ba66-8cbbf2d75c9c",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 918.1
+            },
+            {
+              "id": "b58d9e42-117e-4d67-bcb6-43968df952fc",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 960.13
+            },
+            {
+              "id": "b790a0da-af43-4701-bed1-d36059ce01af",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 997.29
+            },
+            {
+              "id": "b85b4f7d-34b8-4901-9750-749a2e287df0",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1046.86
+            },
+            {
+              "id": "b8d9a033-b5ad-4f96-800d-ea95a494776d",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1083.65
+            },
+            {
+              "id": "bab582f6-32d0-4db0-aa65-002453a8f136",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1120.04
+            },
+            {
+              "id": "bed7434c-1451-4832-9185-5b1162759a3e",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1156.75
+            },
+            {
+              "id": "c5497f4f-49c1-44a4-b0b3-72c1e9603038",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1201.0
+            },
+            {
+              "id": "c867f074-60df-4e2e-8d4b-cfb131e8652a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1237.56
+            },
+            {
+              "id": "f55ea0db-fff1-4f05-b3cc-9707698950f0",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1274.0
+            },
+            {
+              "id": "f78fcce8-f994-47c7-91b1-f68ffdd3a3f7",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1310.74
+            }
+          ]
+        },
+        {
+          "calls": 8,
+          "drain_ms": 1230.15,
+          "unique_effects": 32,
+          "attempts": 32,
+          "expired_reclaims": 0,
+          "p95_ack_ms": 1191.8,
+          "events": [
+            {
+              "id": "00d58edc-3d27-43c8-ab9d-e868c16ffa71",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 41.09
+            },
+            {
+              "id": "03c4a0c7-071e-419a-8b27-749f2d8b51f3",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 77.94
+            },
+            {
+              "id": "04eeba52-5233-490d-ae1e-7146f13045ec",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 115.11
+            },
+            {
+              "id": "05d909ae-885c-453f-8b95-7ffc86935d2d",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 152.96
+            },
+            {
+              "id": "17151b46-e8d8-4aba-a07c-1803ac071faf",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 199.8
+            },
+            {
+              "id": "17862d40-7c40-4b09-8dbb-12cd4bd7ce9e",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 236.84
+            },
+            {
+              "id": "1dc47d76-a887-4b25-b980-3fb9f93b8c06",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 273.77
+            },
+            {
+              "id": "2a44a214-df2b-41e4-b907-f4e6c3cacb52",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 310.78
+            },
+            {
+              "id": "385e896a-1197-4880-8987-917aecf06172",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 354.37
+            },
+            {
+              "id": "3da2ba46-7948-47c2-89ef-0dd1a0e56c2a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 391.05
+            },
+            {
+              "id": "4005e619-4a02-4b5e-938c-e4c310fa96fc",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 428.18
+            },
+            {
+              "id": "5bb389dc-62be-4daf-a947-231ecdacdf3a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 465.37
+            },
+            {
+              "id": "61cd01f3-bb52-40dd-8bb1-b73ed27a13e2",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 508.67
+            },
+            {
+              "id": "67c9625b-96ee-43a4-b357-73a030e693ce",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 545.93
+            },
+            {
+              "id": "6c803844-0e55-4426-949f-0871ca3437af",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 582.64
+            },
+            {
+              "id": "79506ed2-1bff-4b82-99ee-0ffc013eb6c4",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 619.95
+            },
+            {
+              "id": "7e05bc1f-3833-47f1-9f4e-4052e2c2794a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 662.45
+            },
+            {
+              "id": "8980992e-7de8-4330-ad6b-3c7534998a3a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 698.94
+            },
+            {
+              "id": "90ac5733-00fe-4268-9381-73aae41a535c",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 735.79
+            },
+            {
+              "id": "9a241208-93db-4be6-a011-dea74d838a7b",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 772.08
+            },
+            {
+              "id": "a76f7128-7852-4195-956e-40c1db1ca7a4",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 814.5
+            },
+            {
+              "id": "ae5fe0d0-6e16-4827-ba66-8cbbf2d75c9c",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 851.04
+            },
+            {
+              "id": "b58d9e42-117e-4d67-bcb6-43968df952fc",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 888.03
+            },
+            {
+              "id": "b790a0da-af43-4701-bed1-d36059ce01af",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 924.92
+            },
+            {
+              "id": "b85b4f7d-34b8-4901-9750-749a2e287df0",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 966.99
+            },
+            {
+              "id": "b8d9a033-b5ad-4f96-800d-ea95a494776d",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1003.54
+            },
+            {
+              "id": "bab582f6-32d0-4db0-aa65-002453a8f136",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1040.12
+            },
+            {
+              "id": "bed7434c-1451-4832-9185-5b1162759a3e",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1076.56
+            },
+            {
+              "id": "c5497f4f-49c1-44a4-b0b3-72c1e9603038",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1118.77
+            },
+            {
+              "id": "c867f074-60df-4e2e-8d4b-cfb131e8652a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1155.37
+            },
+            {
+              "id": "f55ea0db-fff1-4f05-b3cc-9707698950f0",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1191.8
+            },
+            {
+              "id": "f78fcce8-f994-47c7-91b1-f68ffdd3a3f7",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1228.11
+            }
+          ]
+        },
+        {
+          "calls": 8,
+          "drain_ms": 1267.59,
+          "unique_effects": 32,
+          "attempts": 32,
+          "expired_reclaims": 0,
+          "p95_ack_ms": 1228.83,
+          "events": [
+            {
+              "id": "00d58edc-3d27-43c8-ab9d-e868c16ffa71",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 44.87
+            },
+            {
+              "id": "03c4a0c7-071e-419a-8b27-749f2d8b51f3",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 85.48
+            },
+            {
+              "id": "04eeba52-5233-490d-ae1e-7146f13045ec",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 126.01
+            },
+            {
+              "id": "05d909ae-885c-453f-8b95-7ffc86935d2d",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 162.87
+            },
+            {
+              "id": "17151b46-e8d8-4aba-a07c-1803ac071faf",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 207.77
+            },
+            {
+              "id": "17862d40-7c40-4b09-8dbb-12cd4bd7ce9e",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 246.03
+            },
+            {
+              "id": "1dc47d76-a887-4b25-b980-3fb9f93b8c06",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 285.38
+            },
+            {
+              "id": "2a44a214-df2b-41e4-b907-f4e6c3cacb52",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 323.43
+            },
+            {
+              "id": "385e896a-1197-4880-8987-917aecf06172",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 366.01
+            },
+            {
+              "id": "3da2ba46-7948-47c2-89ef-0dd1a0e56c2a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 403.12
+            },
+            {
+              "id": "4005e619-4a02-4b5e-938c-e4c310fa96fc",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 439.67
+            },
+            {
+              "id": "5bb389dc-62be-4daf-a947-231ecdacdf3a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 476.22
+            },
+            {
+              "id": "61cd01f3-bb52-40dd-8bb1-b73ed27a13e2",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 519.83
+            },
+            {
+              "id": "67c9625b-96ee-43a4-b357-73a030e693ce",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 556.95
+            },
+            {
+              "id": "6c803844-0e55-4426-949f-0871ca3437af",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 593.54
+            },
+            {
+              "id": "79506ed2-1bff-4b82-99ee-0ffc013eb6c4",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 632.13
+            },
+            {
+              "id": "7e05bc1f-3833-47f1-9f4e-4052e2c2794a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 682.42
+            },
+            {
+              "id": "8980992e-7de8-4330-ad6b-3c7534998a3a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 719.56
+            },
+            {
+              "id": "90ac5733-00fe-4268-9381-73aae41a535c",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 758.06
+            },
+            {
+              "id": "9a241208-93db-4be6-a011-dea74d838a7b",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 795.61
+            },
+            {
+              "id": "a76f7128-7852-4195-956e-40c1db1ca7a4",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 841.06
+            },
+            {
+              "id": "ae5fe0d0-6e16-4827-ba66-8cbbf2d75c9c",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 877.62
+            },
+            {
+              "id": "b58d9e42-117e-4d67-bcb6-43968df952fc",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 914.13
+            },
+            {
+              "id": "b790a0da-af43-4701-bed1-d36059ce01af",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 950.57
+            },
+            {
+              "id": "b85b4f7d-34b8-4901-9750-749a2e287df0",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 999.05
+            },
+            {
+              "id": "b8d9a033-b5ad-4f96-800d-ea95a494776d",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1038.97
+            },
+            {
+              "id": "bab582f6-32d0-4db0-aa65-002453a8f136",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1075.61
+            },
+            {
+              "id": "bed7434c-1451-4832-9185-5b1162759a3e",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1112.11
+            },
+            {
+              "id": "c5497f4f-49c1-44a4-b0b3-72c1e9603038",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1155.53
+            },
+            {
+              "id": "c867f074-60df-4e2e-8d4b-cfb131e8652a",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1192.23
+            },
+            {
+              "id": "f55ea0db-fff1-4f05-b3cc-9707698950f0",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1228.83
+            },
+            {
+              "id": "f78fcce8-f994-47c7-91b1-f68ffdd3a3f7",
+              "attempts": 1,
+              "expired_reclaims": 0,
+              "ack_ms": 1265.41
+            }
+          ]
+        }
+      ],
+      "medians": {
+        "attempts": 32,
+        "expired_reclaims": 0,
+        "drain_ms": 1267.59,
+        "p95_ack_ms": 1228.83
+      }
+    }
+  },
+  "killed_before_sink": {
+    "killed_exit": -9,
+    "early_acknowledgements": 0,
+    "remaining_lease_ms_when_death_observed": 1920.89,
+    "reclaim_after_db_expiry_ms": 8.84,
+    "last_ack_after_death_ms": 2106.39,
+    "committed_delivery_attempts": 4
+  },
+  "stalled_then_resumed": {
+    "stale_acknowledgements": 0,
+    "replacement_acknowledgements": 4,
+    "committed_delivery_attempts": 5,
+    "expired_reclaims": 4
+  },
+  "peer_events_untouched_until_own_drain": 11,
+  "exact_final_event_ids": 47
+}
