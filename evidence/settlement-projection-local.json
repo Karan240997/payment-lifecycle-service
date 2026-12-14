@@ -1,0 +1,103 @@
+{
+  "postgres": 160002,
+  "sqlite": "3.53.1",
+  "filesystem": "ext4",
+  "sizes": {
+    "16": {
+      "trials": [
+        {
+          "deliveries": 72,
+          "accepted": 48,
+          "duplicates": 24,
+          "seed": 17,
+          "ingest_and_apply_ms": 4.985,
+          "rebuild_ms": 2.243,
+          "rows_sha256": "6cf38d8d484149b4827658e4cd2886d3cc3e5c3b134d0381733018e0eebf6225"
+        },
+        {
+          "deliveries": 72,
+          "accepted": 48,
+          "duplicates": 24,
+          "seed": 43,
+          "ingest_and_apply_ms": 12.675,
+          "rebuild_ms": 3.028,
+          "rows_sha256": "6cf38d8d484149b4827658e4cd2886d3cc3e5c3b134d0381733018e0eebf6225"
+        },
+        {
+          "deliveries": 72,
+          "accepted": 48,
+          "duplicates": 24,
+          "seed": 101,
+          "ingest_and_apply_ms": 6.052,
+          "rebuild_ms": 2.872,
+          "rows_sha256": "6cf38d8d484149b4827658e4cd2886d3cc3e5c3b134d0381733018e0eebf6225"
+        }
+      ],
+      "currency_captured_refunded_net": {
+        "USD": [
+          3264,
+          464,
+          2800
+        ],
+        "EUR": [
+          3272,
+          472,
+          2800
+        ]
+      },
+      "median_ingest_and_apply_ms": 6.052,
+      "median_rebuild_ms": 2.872
+    },
+    "128": {
+      "trials": [
+        {
+          "deliveries": 576,
+          "accepted": 384,
+          "duplicates": 192,
+          "seed": 17,
+          "ingest_and_apply_ms": 12.332,
+          "rebuild_ms": 4.006,
+          "rows_sha256": "00f57a8cee7acba52950293702de698c9169ad413804543abe373a5ad57e2f05"
+        },
+        {
+          "deliveries": 576,
+          "accepted": 384,
+          "duplicates": 192,
+          "seed": 43,
+          "ingest_and_apply_ms": 10.684,
+          "rebuild_ms": 4.795,
+          "rows_sha256": "00f57a8cee7acba52950293702de698c9169ad413804543abe373a5ad57e2f05"
+        },
+        {
+          "deliveries": 576,
+          "accepted": 384,
+          "duplicates": 192,
+          "seed": 101,
+          "ingest_and_apply_ms": 22.635,
+          "rebuild_ms": 5.533,
+          "rows_sha256": "00f57a8cee7acba52950293702de698c9169ad413804543abe373a5ad57e2f05"
+        }
+      ],
+      "currency_captured_refunded_net": {
+        "USD": [
+          29696,
+          3938,
+          25758
+        ],
+        "EUR": [
+          29760,
+          3933,
+          25827
+        ]
+      },
+      "median_ingest_and_apply_ms": 12.332,
+      "median_rebuild_ms": 4.795
+    }
+  },
+  "crash": {
+    "exit": -9,
+    "pending_applied": 383,
+    "interim_net": -51,
+    "peer_rows_verified": 3
+  }
+}
