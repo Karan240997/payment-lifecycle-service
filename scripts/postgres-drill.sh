@@ -14,11 +14,12 @@ case "${1:-}" in
   --reconcile-authorizations) runner=scripts/authorization_drill.py ;;
   --reconcile-counters) runner=scripts/payment_counter_drill.py ;;
   --receipt-drift) runner=scripts/receipt_drift.py ;;
+  --settlement-projection) export PROJECTION_DISPOSABLE=1; runner=scripts/settlement_drill.py ;;
   --relay-slow-sink) export RELAY_DRILL_DISPOSABLE=1 PAYMENTS_LOCK_MODE=PAYMENT; runner=scripts/relay_slow_sink.py ;;
   --relay-leases) export RELAY_DRILL_DISPOSABLE=1 PAYMENTS_LOCK_MODE=PAYMENT; runner=scripts/relay_leases.py ;;
   --relay-recovery) export RELAY_DRILL_DISPOSABLE=1 PAYMENTS_LOCK_MODE=PAYMENT; runner=scripts/relay_recovery.py ;;
   --two-instance) runner=scripts/two_instance.py ;;
-  *) echo "Usage: $0 [--two-instance|--receipt-drift|--reconcile-finalized|--reconcile-ledger|--reconcile-counters|--reconcile-authorizations|--audit-snapshot|--audit-export|--audit-stall|--audit-publish|--audit-generation|--relay-recovery|--relay-leases|--relay-slow-sink]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [--two-instance|--receipt-drift|--reconcile-finalized|--reconcile-ledger|--reconcile-counters|--reconcile-authorizations|--audit-snapshot|--audit-export|--audit-stall|--audit-publish|--audit-generation|--relay-recovery|--relay-leases|--relay-slow-sink|--settlement-projection]" >&2; exit 2 ;;
 esac
 BIN="${PG_BIN:-$(pg_config --bindir)}"
 DIR=$(mktemp -d)

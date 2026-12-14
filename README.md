@@ -539,3 +539,47 @@ claim was observed 8.84 ms after database expiry. The stalled owner
 acknowledged zero and its replacement acknowledged all four events.
 
 [Local observations, including per-event timings](evidence/relay-slow-sink-local.json)
+
+### Replay a merchant settlement projection
+
+The opt-in downstream consumer accepts NDJSON events from a trusted synthetic
+feed. Each record contains exactly six fields:
+
+```json
+{"merchant":"demo-merchant","event_id":"capture-1","payment":"p1","currency":"USD","kind":"capture","minor":450}
+```
+
+```sh
+python3 scripts/settlement_projection.py accept --db settlement.db --merchant demo-merchant < events.ndjson
+python3 scripts/settlement_projection.py apply --db settlement.db --merchant demo-merchant
+python3 scripts/settlement_projection.py show --db settlement.db --merchant demo-merchant
+python3 scripts/settlement_projection.py totals --db settlement.db --merchant demo-merchant
+python3 scripts/settlement_projection.py rebuild --db settlement.db --merchant demo-merchant
+```
+
+The lab supports USD and EUR integer minor units. Authorization establishes a
+zero settlement row. Capture adds to captured, refund adds to refunded, and
+net is captured minus refunded for each merchant, payment and currency. Delivery
+is unordered: a refund arriving first may produce a negative interim net.
+Final balances assume complete delivery of committed operations. A duplicate
+merchant/event ID must match its original payload. Conflicts, invalid fields
+and arithmetic overflow roll back the affected transaction.
+
+Acceptance commits an immutable event payload to a SQLite journal before
+projection. Apply updates balances and consumption markers in one write
+transaction. Rebuild discards and recreates only that merchant's projected
+rows from the journal in one transaction. SQLite serializes writers and
+the caller supplies tenant scope; this standalone CLI assumes a trusted local
+database. The event source for the drill is PostgreSQL's committed operations
+joined to the outbox. The oracle independently records HTTP requests and their
+successful returned operation IDs.
+
+Run `mvn -q package`, install `requirements-audit.txt`, then use
+`PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --settlement-projection`.
+The drill replays three shuffle seeds, checks a refund-first interim balance,
+kills a separate process after durable acceptance inside the projection
+transaction, and verifies recovery, duplicate replay and rebuild. Timings
+cover local SQLite ingestion plus apply, or a separate merchant rebuild.
+They exclude HTTP fixture creation, PostgreSQL reads and oracle checks.
+
+[Local replay measurements and currency totals](evidence/settlement-projection-local.json)
