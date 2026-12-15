@@ -13,6 +13,15 @@ jobs:
           java-version: '21'
           cache: maven
       - run: python3 -m unittest discover -s scripts -p test_paired_screen.py -v
+      - name: Verify bounded settlement feed recovery
+        run: |
+          python3 -m unittest discover -s scripts -p test_checkpoint.py -v
+          python3 scripts/checkpoint_drill.py > checkpoint-replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checkpoint-replay
+          path: checkpoint-replay.json
+          if-no-files-found: error
       - run: ./scripts/demo.sh
       - name: Replay a crash after reservation but before processor dispatch
         run: python3 scripts/drill.py --capture-cut before-processor
