@@ -1,0 +1,144 @@
+{
+  "platform": "Linux",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "batch": 128,
+  "observations": [
+    {
+      "size": 4096,
+      "fault": "before",
+      "accepted_before_restart": 1920,
+      "restart_byte": 211451,
+      "decoded_twice": 128,
+      "interrupted": {
+        "decoded_before_kill": 2048
+      },
+      "restart": {
+        "complete": true,
+        "next_byte": 452356,
+        "checkpoint_records": 4096,
+        "decoded": 2176,
+        "accepted": 1904,
+        "batches": 17,
+        "elapsed_ms": 18.747,
+        "peak_rss_kib": 13184
+      },
+      "totals": [
+        [
+          "EUR",
+          49100,
+          12231,
+          36869
+        ],
+        [
+          "USD",
+          65410,
+          16312,
+          49098
+        ]
+      ]
+    },
+    {
+      "size": 4096,
+      "fault": "after",
+      "accepted_before_restart": 2048,
+      "restart_byte": 225619,
+      "decoded_twice": 0,
+      "interrupted": {
+        "decoded_before_kill": 2048
+      },
+      "restart": {
+        "complete": true,
+        "next_byte": 452356,
+        "checkpoint_records": 4096,
+        "decoded": 2048,
+        "accepted": 1792,
+        "batches": 16,
+        "elapsed_ms": 15.062,
+        "peak_rss_kib": 13184
+      },
+      "totals": [
+        [
+          "EUR",
+          49100,
+          12231,
+          36869
+        ],
+        [
+          "USD",
+          65410,
+          16312,
+          49098
+        ]
+      ]
+    },
+    {
+      "size": 32768,
+      "fault": "before",
+      "accepted_before_restart": 16256,
+      "restart_byte": 1804876,
+      "decoded_twice": 128,
+      "interrupted": {
+        "decoded_before_kill": 16384
+      },
+      "restart": {
+        "complete": true,
+        "next_byte": 3649485,
+        "checkpoint_records": 32768,
+        "decoded": 16512,
+        "accepted": 14448,
+        "batches": 129,
+        "elapsed_ms": 119.249,
+        "peak_rss_kib": 16640
+      },
+      "totals": [
+        [
+          "EUR",
+          393060,
+          98310,
+          294750
+        ],
+        [
+          "USD",
+          524141,
+          130940,
+          393201
+        ]
+      ]
+    },
+    {
+      "size": 32768,
+      "fault": "after",
+      "accepted_before_restart": 16384,
+      "restart_byte": 1819184,
+      "decoded_twice": 0,
+      "interrupted": {
+        "decoded_before_kill": 16384
+      },
+      "restart": {
+        "complete": true,
+        "next_byte": 3649485,
+        "checkpoint_records": 32768,
+        "decoded": 16384,
+        "accepted": 14336,
+        "batches": 128,
+        "elapsed_ms": 133.361,
+        "peak_rss_kib": 16640
+      },
+      "totals": [
+        [
+          "EUR",
+          393060,
+          98310,
+          294750
+        ],
+        [
+          "USD",
+          524141,
+          130940,
+          393201
+        ]
+      ]
+    }
+  ]
+}

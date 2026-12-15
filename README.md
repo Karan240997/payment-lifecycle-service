@@ -583,3 +583,39 @@ cover local SQLite ingestion plus apply, or a separate merchant rebuild.
 They exclude HTTP fixture creation, PostgreSQL reads and oracle checks.
 
 [Local replay measurements and currency totals](evidence/settlement-projection-local.json)
+
+### Restart an immutable settlement feed
+
+Use `replay` to accept up to a configured number of records per SQLite
+transaction. Each event and its next byte offset commit together. After a
+restart the reader seeks to the last committed boundary. Exact redeliveries
+are accepted as duplicates. A conflict rolls back its whole batch. Run
+`apply` separately to update balances from the journal.
+
+```sh
+python3 scripts/settlement_projection.py replay --db settlement.db --merchant demo-merchant --feed events.ndjson --batch-size 128 --max-batches 2
+python3 scripts/settlement_projection.py replay --db settlement.db --merchant demo-merchant --feed events.ndjson --batch-size 128
+python3 scripts/settlement_projection.py apply --db settlement.db --merchant demo-merchant
+python3 -m unittest discover -s scripts -p test_checkpoint.py -v
+python3 scripts/checkpoint_drill.py
+```
+
+Supply a trusted immutable regular file on a local Linux filesystem, with one
+UTF-8 JSON object per LF-terminated line and a 1 MiB limit including LF.
+The checkpoint key uses the merchant and absolute path. Device, inode, size,
+mtime_ns and ctime_ns must match on each batch. Changed, truncated or replaced
+files at that path stop the run. File identity relies on the filesystem
+metadata and immutability contract; there is no content hash. Publish a new
+feed at a new path. Appending to an active feed is unsupported.
+Concurrent workers on the same SQLite database read the latest checkpoint
+under a write transaction. The journal and database grow on disk.
+
+The Linux drill SIGKILLs a separate interpreter just before and just after
+the middle batch commits. It counts decoded records, compares payment and
+currency totals with a fresh full acceptance, and verifies a peer merchant.
+Elapsed time covers opening SQLite and replaying the remaining feed, excluding
+fixture generation, projection and result comparison. Peak RSS is the worker
+process high-water mark. Disk and SQLite cache effects influence elapsed time.
+Byte read-ahead by the kernel or buffered I/O is outside the decoded-record count.
+
+[Local observations](evidence/checkpoint-local.json)
