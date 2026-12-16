@@ -1,0 +1,131 @@
+{
+  "platform": "Linux",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "observations": [
+    {
+      "records_per_segment": 256,
+      "gap": {
+        "merchant": "sample",
+        "generation": "close",
+        "manifest_sha256": "3046d690584e35d36b52367d4f16787efe81e29f458255bf3a9505601943b42b",
+        "complete": false,
+        "expected_segments": 4,
+        "verified_segments": 1,
+        "verified_deliveries": 256,
+        "missing": "segment-1.ndjson",
+        "decoded_this_run": 256,
+        "accepted_this_run": 256,
+        "elapsed_ms": 2.446
+      },
+      "after_truncation": {
+        "verified": 1,
+        "deliveries": 256,
+        "journal_rows": 256
+      },
+      "resumed": {
+        "merchant": "sample",
+        "generation": "close",
+        "manifest_sha256": "3046d690584e35d36b52367d4f16787efe81e29f458255bf3a9505601943b42b",
+        "complete": true,
+        "expected_segments": 4,
+        "verified_segments": 4,
+        "verified_deliveries": 1024,
+        "missing": null,
+        "decoded_this_run": 768,
+        "accepted_this_run": 765,
+        "elapsed_ms": 6.467
+      },
+      "repeat": {
+        "merchant": "sample",
+        "generation": "close",
+        "manifest_sha256": "3046d690584e35d36b52367d4f16787efe81e29f458255bf3a9505601943b42b",
+        "complete": true,
+        "expected_segments": 4,
+        "verified_segments": 4,
+        "verified_deliveries": 1024,
+        "missing": null,
+        "decoded_this_run": 0,
+        "accepted_this_run": 0,
+        "elapsed_ms": 0.083
+      },
+      "payment_currency_rows": 226,
+      "currency_totals": [
+        [
+          "EUR",
+          16352,
+          4090,
+          12262
+        ],
+        [
+          "USD",
+          16239,
+          4048,
+          12191
+        ]
+      ]
+    },
+    {
+      "records_per_segment": 4096,
+      "gap": {
+        "merchant": "sample",
+        "generation": "close",
+        "manifest_sha256": "7984099aac7d5b4b47454e3f8a282e05e92da3109321a761e0c37e96ff7c9637",
+        "complete": false,
+        "expected_segments": 4,
+        "verified_segments": 1,
+        "verified_deliveries": 4096,
+        "missing": "segment-1.ndjson",
+        "decoded_this_run": 4096,
+        "accepted_this_run": 4096,
+        "elapsed_ms": 29.359
+      },
+      "after_truncation": {
+        "verified": 1,
+        "deliveries": 4096,
+        "journal_rows": 4096
+      },
+      "resumed": {
+        "merchant": "sample",
+        "generation": "close",
+        "manifest_sha256": "7984099aac7d5b4b47454e3f8a282e05e92da3109321a761e0c37e96ff7c9637",
+        "complete": true,
+        "expected_segments": 4,
+        "verified_segments": 4,
+        "verified_deliveries": 16384,
+        "missing": null,
+        "decoded_this_run": 12288,
+        "accepted_this_run": 12285,
+        "elapsed_ms": 93.573
+      },
+      "repeat": {
+        "merchant": "sample",
+        "generation": "close",
+        "manifest_sha256": "7984099aac7d5b4b47454e3f8a282e05e92da3109321a761e0c37e96ff7c9637",
+        "complete": true,
+        "expected_segments": 4,
+        "verified_segments": 4,
+        "verified_deliveries": 16384,
+        "missing": null,
+        "decoded_this_run": 0,
+        "accepted_this_run": 0,
+        "elapsed_ms": 0.126
+      },
+      "payment_currency_rows": 226,
+      "currency_totals": [
+        [
+          "EUR",
+          261833,
+          65463,
+          196370
+        ],
+        [
+          "USD",
+          261714,
+          65438,
+          196276
+        ]
+      ]
+    }
+  ]
+}

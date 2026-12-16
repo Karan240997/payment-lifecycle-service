@@ -22,6 +22,15 @@ jobs:
           name: checkpoint-replay
           path: checkpoint-replay.json
           if-no-files-found: error
+      - name: Verify multi-segment settlement completeness
+        run: |
+          python3 -m unittest discover -s scripts -p test_manifest.py -v
+          python3 scripts/manifest_drill.py > settlement-manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: settlement-manifest
+          path: settlement-manifest.json
+          if-no-files-found: error
       - run: ./scripts/demo.sh
       - name: Replay a crash after reservation but before processor dispatch
         run: python3 scripts/drill.py --capture-cut before-processor
