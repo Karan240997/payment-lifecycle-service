@@ -619,3 +619,52 @@ process high-water mark. Disk and SQLite cache effects influence elapsed time.
 Byte read-ahead by the kernel or buffered I/O is outside the decoded-record count.
 
 [Local observations](evidence/checkpoint-local.json)
+
+### Verify every segment in a merchant settlement generation
+
+The manifest consumer accepts a trusted producer's ordered list of segment files.
+Each manifest contains a merchant, a generation identifier, and a nonempty
+`segments` array. For each entry supply `file` (a unique basename beside the
+manifest), `records` (delivery count, including duplicates), and `sha256`
+(lowercase hex over the exact bytes including LF). An empty segment has a
+zero count and the SHA-256 of empty input. For example:
+
+```json
+{"merchant":"demo-merchant","generation":"close-001","segments":[{"file":"part-01.ndjson","records":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}]}
+```
+
+```sh
+python3 scripts/settlement_manifest.py --db settlement.db --merchant demo-merchant --manifest manifest.json
+python3 scripts/settlement_projection.py apply --db settlement.db --merchant demo-merchant
+python3 -m unittest discover -s scripts -p test_manifest.py -v
+python3 scripts/manifest_drill.py
+```
+
+The first attempt pins the canonical manifest digest for that merchant and
+generation, even when the first segment is missing. A reordered or revised
+manifest for the same key fails. A missing segment returns exit 2, its
+filename and the durable verified prefix. Supply the missing file and rerun
+the same command. Invalid content, counts, merchant or conflicting event IDs
+fail the current segment and preserve earlier commits. Each segment uses
+one SQLite write transaction, including its journal writes and progress
+advance. Concurrent workers serialize at segment boundaries. Larger segments
+increase writer lock time and rollback cost.
+
+A successful response with `complete=true` certifies acceptance of every
+listed segment. A retry skips segments previously verified; it also works
+after those files have been archived. Read the durable `verified_deliveries`
+for the generation and `accepted_this_run` for new unique journal rows in this
+invocation. Merchant projections include all previously accepted events and
+may be updated while a generation is partial. Run `apply` after completion
+when the caller requires a complete generation before updating balances.
+
+Use immutable regular files in a trusted local Linux directory. The consumer
+hashes the same bytes it decodes and refuses symlink input files. SHA-256
+checks bytes against the producer-supplied manifest. Verification depends on
+the producer correctly enumerating every expected segment. The manifest is
+unsigned.
+
+[Local gap, retry and full-replay comparison](evidence/manifest-local.json).
+Timings cover in-process verification, journal writes and SQLite commits.
+Fixture creation, balance projection and oracle comparison are outside the
+timed interval.
