@@ -17,6 +17,26 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS settlement_generation(
     PRIMARY KEY(merchant,generation))"""
 
 
+def ensure_membership_tables(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS statement_event(
+        merchant TEXT NOT NULL, generation TEXT NOT NULL, event_id TEXT NOT NULL,
+        PRIMARY KEY(merchant,generation,event_id)) WITHOUT ROWID""")
+    db.execute("""CREATE TABLE IF NOT EXISTS statement_segment(
+        merchant TEXT NOT NULL, generation TEXT NOT NULL, ordinal INTEGER NOT NULL,
+        PRIMARY KEY(merchant,generation,ordinal)) WITHOUT ROWID""")
+
+
+def track_events(db, key, events):
+    for event in events:
+        yield event
+        db.execute("""INSERT INTO statement_event VALUES(?,?,?)
+            ON CONFLICT DO NOTHING""", (*key,event["event_id"]))
+
+
+def record_coverage(db, key, ordinal):
+    db.execute("INSERT INTO statement_segment VALUES(?,?,?)", (*key,ordinal))
+
+
 def regular_file(path):
     file = open(path, "rb", opener=lambda name, flags:
                 os.open(name, flags | os.O_NONBLOCK | os.O_NOFOLLOW))
@@ -70,6 +90,7 @@ def ingest(db, merchant, path):
     segments = manifest["segments"]
     with db:
         db.execute(SCHEMA)
+        ensure_membership_tables(db)
         db.execute("""INSERT INTO settlement_generation(merchant,generation,digest) VALUES(?,?,?)
             ON CONFLICT(merchant,generation) DO NOTHING""", (*key,digest))
     accepted = decoded = 0
@@ -90,7 +111,9 @@ def ingest(db, merchant, path):
                 missing = entry["file"]
                 break
             with source:
-                result = projection.accept_records(db, merchant, verified_events(source, entry))
+                events = track_events(db, key, verified_events(source, entry))
+                result = projection.accept_records(db, merchant, events)
+            record_coverage(db, key, verified)
             db.execute("""UPDATE settlement_generation SET verified=verified+1,
                 deliveries=deliveries+? WHERE merchant=? AND generation=?""",
                 (result["deliveries"], *key))
