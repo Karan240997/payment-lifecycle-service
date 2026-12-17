@@ -1,0 +1,101 @@
+{
+  "os": "Linux",
+  "sqlite": "3.55.0",
+  "python": "3.12.16",
+  "observations": [
+    {
+      "unique_per_generation": 256,
+      "deliveries_per_generation": 257,
+      "shared_ids": 128,
+      "cumulative_merchant_events": 384,
+      "partial_publications": 0,
+      "visible_rows_after_kill": {
+        "before": 0,
+        "after": 1
+      },
+      "first_publish_ms": 0.372,
+      "durable_retry_ms": 0.179,
+      "sha256_a": "bbe70a3f5a7e4c71107cd7d091088e4dbb6d70fe7c081109ae2c9f0af7a2d475",
+      "sha256_b": "1cb5a9964ad0e67ae99b8003c0a6e6713c38e99505640fc78f7a10f317dced7f",
+      "totals_a": [
+        {
+          "currency": "EUR",
+          "net": 2748,
+          "events": 128,
+          "captured": 3784,
+          "refunded": 1036
+        },
+        {
+          "currency": "USD",
+          "net": 3038,
+          "events": 128,
+          "captured": 3944,
+          "refunded": 906
+        }
+      ],
+      "totals_b": [
+        {
+          "currency": "EUR",
+          "net": 3111,
+          "events": 128,
+          "captured": 4218,
+          "refunded": 1107
+        },
+        {
+          "currency": "USD",
+          "net": 3182,
+          "events": 128,
+          "captured": 4229,
+          "refunded": 1047
+        }
+      ]
+    },
+    {
+      "unique_per_generation": 4096,
+      "deliveries_per_generation": 4097,
+      "shared_ids": 2048,
+      "cumulative_merchant_events": 6144,
+      "partial_publications": 0,
+      "visible_rows_after_kill": {
+        "before": 0,
+        "after": 1
+      },
+      "first_publish_ms": 2.559,
+      "durable_retry_ms": 0.175,
+      "sha256_a": "40d04f369742d449767244c47e353cb042c76a15bac13313524d465130314f73",
+      "sha256_b": "c7158853435f0365ed1be4ad031808f98faa8f3439aec01abb70a3d985fc6d48",
+      "totals_a": [
+        {
+          "currency": "EUR",
+          "net": 48942,
+          "events": 2048,
+          "captured": 65329,
+          "refunded": 16387
+        },
+        {
+          "currency": "USD",
+          "net": 49098,
+          "events": 2048,
+          "captured": 65410,
+          "refunded": 16312
+        }
+      ],
+      "totals_b": [
+        {
+          "currency": "EUR",
+          "net": 49224,
+          "events": 2048,
+          "captured": 65488,
+          "refunded": 16264
+        },
+        {
+          "currency": "USD",
+          "net": 48938,
+          "events": 2048,
+          "captured": 65348,
+          "refunded": 16410
+        }
+      ]
+    }
+  ]
+}

@@ -668,3 +668,45 @@ unsigned.
 Timings cover in-process verification, journal writes and SQLite commits.
 Fixture creation, balance projection and oracle comparison are outside the
 timed interval.
+
+### Publish a generation settlement statement
+
+After the manifest consumer accepts the last segment, publish the generation's
+statement to SQLite and write its canonical JSON envelope to stdout:
+
+```sh
+python3 scripts/settlement_statement.py --db settlement.db --merchant demo-merchant --manifest manifest.json
+python3 -m unittest discover -s scripts -v
+python3 scripts/statement_drill.py
+```
+
+The statement identifies the merchant, generation and pinned manifest hash.
+For each currency it records the distinct event count and captured, refunded
+and net integer minor units. Authorization events count as events with zero
+settlement movement. Duplicate deliveries within one generation count once
+toward amounts. If two generations declare the same event, each statement
+includes that event once. The cumulative merchant journal counts it once
+overall, so summing overlapping statements can double-count it.
+
+SQLite commits membership with segment acceptance. Publication requires every
+segment in the pinned manifest and atomically stores the envelope before
+returning it. Retries with the matching manifest return the stored bytes.
+The envelope SHA-256 covers the UTF-8 JSON of its `statement` member, with
+sorted keys, ASCII escapes, compact separators and no trailing newline.
+The entire output envelope ends with one LF. This digest verifies integrity
+against a known hash. The trusted local database is the publication boundary.
+
+For generations accepted by the older consumer, the first publication needs
+the original files for previously accepted segments lacking membership data.
+It verifies their counts, byte hashes and journal receipts in the publication
+transaction. Missing or invalid inputs leave publication pending. Restore
+the matching files and retry. For segments accepted by the current version,
+membership survives archival of the segment files. Keep the trusted manifest
+for retrieval. Currency sums must fit SQLite signed 64-bit integers.
+
+The Linux drill interleaves overlapping generations and a peer merchant,
+compares each statement with a separate in-memory calculation, then SIGKILLs
+a publisher before and after commit. Each timing covers a local SQLite call
+including manifest checks. Fixture creation, acceptance and correctness
+checks run outside the timed interval.
+[Raw local observations](evidence/statement-local.json)
