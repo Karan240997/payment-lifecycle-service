@@ -710,3 +710,41 @@ a publisher before and after commit. Each timing covers a local SQLite call
 including manifest checks. Fixture creation, acceptance and correctness
 checks run outside the timed interval.
 [Raw local observations](evidence/statement-local.json)
+
+## Export a consistent PostgreSQL settlement snapshot
+
+The producer opens a read-only repeatable-read transaction, pins its MVCC
+snapshot, then streams one merchant's succeeded operations in operation-ID
+order (C collation). Each operation must have its matching outbox ID. Records
+carry that ID, payment, merchant, operation kind, currency and integer minor
+units. Authorizations count as events. Only captures and refunds affect net
+settlement. A named cursor bounds each fetch to the chosen segment size.
+
+Using the service's database with standard PostgreSQL connection environment
+variables, install the pinned driver and export into a trusted local directory:
+
+```bash
+python3 -m pip install -r requirements-audit.txt
+python3 scripts/settlement_export.py --directory export-opening --merchant demo-merchant --generation opening --segment-rows 256
+python3 scripts/settlement_manifest.py --db settlement.db --merchant demo-merchant --manifest export-opening/manifest.json
+python3 scripts/settlement_statement.py --db settlement.db --merchant demo-merchant --manifest export-opening/manifest.json
+```
+
+Segments are content-addressed within the directory. The final hard link
+publishes the manifest without overwriting an existing one. Reuse the completed
+files for replay. A failed exporter can leave unreachable stage files and
+segments. A fresh attempt pins a new snapshot and publishes only its own list.
+Use a fresh directory and generation identifier for each intended statement.
+The directory must support same-filesystem hard links. This demonstrates process
+termination on a trusted local host. Durability through power loss would
+require additional file and directory synchronization. Long exports retain a
+database snapshot until segment enumeration finishes.
+
+Build the Java service with `mvn -B package`, install the driver above, then run
+`PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --settlement-export`.
+The drill compares every exported record and the resulting currency totals
+with successful HTTP requests to two service instances. It pauses a pinned
+reader while writers commit another payment, replays completed files and kills
+a publisher immediately before manifest publication. Hosted CI retains the
+per-size counts and timing in the `settlement-export` artifact. The opening
+wall time includes worker startup and deliberate HTTP work during the pause.
