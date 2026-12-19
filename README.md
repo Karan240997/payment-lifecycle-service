@@ -748,3 +748,27 @@ reader while writers commit another payment, replays completed files and kills
 a publisher immediately before manifest publication. Hosted CI retains the
 per-size counts and timing in the `settlement-export` artifact. The opening
 wall time includes worker startup and deliberate HTTP work during the pause.
+
+### Reconcile opening and closing settlement statements
+
+Supply both full manifests and the canonical manifest digests from the two
+trusted statements. The bridge replays every segment into a temporary SQLite
+journal, validates duplicate payloads and checks that every opening ID still
+exists in the closing generation. It returns sorted added operation IDs and
+opening, change and closing figures per currency in integer minor units.
+
+```sh
+python3 scripts/settlement_bridge.py --merchant demo-merchant \
+  --opening opening/manifest.json --opening-pin "$OPENING_PIN" \
+  --closing closing/manifest.json --closing-pin "$CLOSING_PIN"
+PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --settlement-bridge
+```
+
+The caller supplies chronological order and trusted pins. The input generations
+are distinct and must retain all segments. The algorithm reads both full feeds,
+uses local temporary disk proportional to their membership, and returns every
+added ID in memory. The two-instance drill checks the result against successful
+HTTP operations, including a pending capture finalized by the other instance.
+CI archives per-currency bridges, scanned rows, added IDs and the full local
+bridge-call duration in `settlement-bridge`. The timed interval excludes HTTP
+workload generation, snapshot export and original statement publication.

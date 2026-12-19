@@ -71,6 +71,7 @@ jobs:
           PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --relay-slow-sink > relay-slow-sink.json
           PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --settlement-projection > settlement-projection.json
           PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --settlement-export > settlement-export.json
+          PATH="$RUNNER_TEMP/pg-audit-venv/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --settlement-bridge > settlement-bridge.json
           for strategy in MERCHANT PAYMENT; do
             PAYMENTS_LOCK_MODE="$strategy" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --receipt-drift
           done
@@ -143,4 +144,11 @@ jobs:
         with:
           name: settlement-export
           path: settlement-export.json
+          if-no-files-found: error
+
+      - name: Preserve settlement statement bridges and timings
+        uses: actions/upload-artifact@v4
+        with:
+          name: settlement-bridge
+          path: settlement-bridge.json
           if-no-files-found: error
