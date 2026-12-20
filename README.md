@@ -772,3 +772,28 @@ HTTP operations, including a pending capture finalized by the other instance.
 CI archives per-currency bridges, scanned rows, added IDs and the full local
 bridge-call duration in `settlement-bridge`. The timed interval excludes HTTP
 workload generation, snapshot export and original statement publication.
+
+### Query a published pair after archiving segments
+
+Run the same manifest pair and pin arguments from the preceding example with
+`python3 scripts/indexed_bridge.py --db settlement.db --merchant demo-merchant ...`.
+The database must contain both published statements, all segment coverage markers
+and accepted event membership. A read-only transaction checks pins, statement
+contents, coverage ordinals and membership counts, then probes the membership
+primary key to find lost or added operations. It uses amounts from the verified
+published statements. The caller trusts the local acceptance database, which
+enforces immutable event payloads at ingestion. Retain the two manifest files.
+Raw segments can be archived once acceptance is complete. Use full replay to
+audit the source bytes independently. A historical generation missing coverage
+requires recovery of its membership before using this reader.
+
+Run `python3 scripts/indexed_bridge_drill.py` to compare six alternating pairs
+per size. In the [local observations](evidence/indexed-bridge-local.json), the
+4,096-to-4,100 event comparison returned the same four added IDs and currency
+changes in every trial. Median read time was 7.575 ms from accepted membership
+and 169.605 ms for full replay. First-time acceptance and statement publication
+took 133.718 ms. The indexed read requires both manifest descriptors and zero
+source segment bytes. Replay reads 921,769 segment bytes. Both methods inspect
+membership across both generations, including rows with no changes. The measures
+cover one host with uncontrolled OS caches. Physical database page reads and
+production concurrency remain unmeasured. [Protocol](docs/indexed-bridge-protocol.md)

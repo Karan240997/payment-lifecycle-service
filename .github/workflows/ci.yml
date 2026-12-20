@@ -40,6 +40,15 @@ jobs:
           name: settlement-statement
           path: settlement-statement.json
           if-no-files-found: error
+      - name: Verify indexed settlement bridges against replay
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_*bridge.py' -v
+          python3 scripts/indexed_bridge_drill.py > indexed-bridge.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: indexed-settlement-bridge
+          path: indexed-bridge.jsonl
+          if-no-files-found: error
       - run: ./scripts/demo.sh
       - name: Replay a crash after reservation but before processor dispatch
         run: python3 scripts/drill.py --capture-cut before-processor
