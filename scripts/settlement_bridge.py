@@ -36,6 +36,12 @@ def bridge(merchant, opening, opening_pin, closing_file, closing_pin):
         if difference(db, merchant, first["generation"], last["generation"]):
             raise ValueError("Closing snapshot lost an opening event")
         additions = difference(db, merchant, last["generation"], first["generation"])
+    result = summarize(merchant, opening_pin, closing_pin, first, last, additions)
+    result["records_scanned"] = first["deliveries"] + last["deliveries"]
+    return result
+
+
+def summarize(merchant, opening_pin, closing_pin, first, last, additions):
     currencies = []
     before = {row["currency"]:row for row in first["totals"]}
     fields = ("events", "captured", "refunded", "net")
@@ -45,7 +51,6 @@ def bridge(merchant, opening, opening_pin, closing_file, closing_pin):
         currencies.append(dict(currency=row["currency"], opening=start, closing=end,
                                change={key:end[key]-start[key] for key in fields}))
     return dict(merchant=merchant, opening_manifest=opening_pin, closing_manifest=closing_pin,
-                records_scanned=first["deliveries"]+last["deliveries"],
                 opening_events=first["unique_events"], closing_events=last["unique_events"],
                 added_ids=additions, currencies=currencies)
 
