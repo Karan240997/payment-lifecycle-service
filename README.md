@@ -797,3 +797,21 @@ source segment bytes. Replay reads 921,769 segment bytes. Both methods inspect
 membership across both generations, including rows with no changes. The measures
 cover one host with uncontrolled OS caches. Physical database page reads and
 production concurrency remain unmeasured. [Protocol](docs/indexed-bridge-protocol.md)
+
+### Review three successive PostgreSQL settlements
+
+With the built service JAR and the Python requirements for the PostgreSQL audit,
+run `PG_BIN=/path/to/postgres/bin bash scripts/postgres-drill.sh --three-statements`.
+Two service instances process synthetic main and peer merchant operations. The
+first interval includes a previously pending capture recovered by the peer JVM.
+The drill compares both adjacent intervals and the full span to the successful
+HTTP calls and full segment replay. It then moves all source segments to an
+archive and checks each indexed result three more times. All three original
+statement documents must remain byte-identical.
+
+The CI artifact `three-statements` includes descriptor pins, PostgreSQL
+snapshot identifiers, recovered operation IDs, per-currency amounts, and
+separate export, acceptance/publication, replay and indexed-read measurements.
+The three generations describe controlled operation boundaries on a single
+disposable host with a trusted acceptance database and uncontrolled caches.
+[Experiment protocol](docs/three-statement-protocol.md)
