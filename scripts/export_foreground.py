@@ -40,13 +40,17 @@ def percentiles(rows):
     return dict(count=len(samples), **{f"p{p}":quantile(samples,p/100) for p in (50,95,99)})
 
 
-def trial(root, pg, ports, n, pair, overlap):
+def trial(root, pg, ports, n, pair, overlap, *, calls_per_lane=4, segment_rows=1,
+          measure_segments=False):
     busy = f"busy-{n}-{pair}-{int(overlap)}"
     peer = f"peer-{n}-{pair}-{int(overlap)}"
+    if measure_segments:
+        busy += f"-s{segment_rows:02}"
+        peer += f"-s{segment_rows:02}"
     root = root / busy
     pg.execute("INSERT INTO merchants(id) VALUES (%s),(%s)", (busy, peer))
     initial = [operation(ports[i%2],busy,i,"authorize")[0] for i in range(n)]
-    for i in range(4):
+    for i in range(calls_per_lane):
         operation(ports[i%2],peer,i,"authorize")
     barrier = Barrier(5, timeout=30)
     opening = root / "opening"
@@ -58,15 +62,15 @@ def trial(root, pg, ports, n, pair, overlap):
                 barrier.wait()
             timestamps["stream"] = perf_counter_ns()
         timestamps["start"] = perf_counter_ns()
-        receipt = export(opening, busy, "opening", 1, snapshot_ready=pinned)
+        receipt = export(opening, busy, "opening", segment_rows, snapshot_ready=pinned)
         timestamps["end"] = perf_counter_ns()
         return receipt
 
     def worker(lane):
         barrier.wait()
         tenant = peer if lane == 3 else busy
-        return [operation(ports[(lane+j)%2], tenant, j if lane==3 else 4*lane+j, "capture")
-                for j in range(4)]
+        return [operation(ports[(lane+j)%2], tenant, j if lane==3 else calls_per_lane*lane+j, "capture")
+                for j in range(calls_per_lane)]
 
     with ThreadPoolExecutor(5) as pool:
         if not overlap:
@@ -102,6 +106,12 @@ def trial(root, pg, ports, n, pair, overlap):
     require(result["added_ids"] == sorted(e["event_id"] for e in delta), "capture IDs differ")
     require([dict(currency=r["currency"], **r["change"]) for r in result["currencies"]] == expected(delta),
             "currency deltas differ")
+    if measure_segments:
+        paths = sorted(opening.glob("segment-*.ndjson"))
+        sizes = [path.stat().st_size for path in paths]
+        require(len(sizes) == receipt["segments"], "segment count mismatch")
+        receipt.update(segment_rows=segment_rows, segment_bytes=sizes, ndjson_bytes=sum(sizes),
+                       manifest_bytes=(opening / "manifest.json").stat().st_size)
     return dict(arm="on" if overlap else "off", pair=pair, opening_events=n, export=receipt,
                 export_ms=(timestamps["end"]-timestamps["start"])/1e6,
                 stream_ms=(timestamps["end"]-timestamps["stream"])/1e6, samples=records,
