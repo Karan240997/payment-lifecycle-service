@@ -826,3 +826,14 @@ checks the two busy-merchant statements and operation-ID bridge against HTTP
 results. The CI artifact `export-foreground` includes raw latencies, measured
 overlap counts and paired p95 ratios. With 16 calls per arm, nearest-rank p95
 and p99 are both the slowest call. [Protocol](docs/export-foreground-protocol.md)
+
+### Comparing export segment sizes under a longer capture workload
+
+Run `PG_BIN=/path/to/postgresql/bin bash scripts/postgres-drill.sh --export-batching`
+after building the jar and installing `requirements-audit.txt`. Six blocks compare
+one-row segments, 64-row segments and a control with no concurrent export. Each
+arm measures 128 captures through two service instances. The CI artifact
+`export-batching` includes per-request latencies and real overlap, statement
+bridges, segment bytes and all block ratios. See the
+[frozen protocol](docs/foreground-batching-protocol.md) for the decision rule
+and interpretation of small per-merchant tails.
