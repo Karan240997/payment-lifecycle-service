@@ -815,3 +815,14 @@ separate export, acceptance/publication, replay and indexed-read measurements.
 The three generations describe controlled operation boundaries on a single
 disposable host with a trusted acceptance database and uncontrolled caches.
 [Experiment protocol](docs/three-statement-protocol.md)
+
+### Measure capture latency during snapshot export
+
+Run `PG_BIN=/path/to/postgresql/bin bash scripts/postgres-drill.sh --export-foreground`
+after building the service JAR and installing the PostgreSQL audit requirements.
+The drill releases four HTTP workers when the overlapping export pins its snapshot.
+Matched control arms finish the export before releasing those workers. Each arm
+checks the two busy-merchant statements and operation-ID bridge against HTTP
+results. The CI artifact `export-foreground` includes raw latencies, measured
+overlap counts and paired p95 ratios. With 16 calls per arm, nearest-rank p95
+and p99 are both the slowest call. [Protocol](docs/export-foreground-protocol.md)
