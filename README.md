@@ -837,3 +837,15 @@ arm measures 128 captures through two service instances. The CI artifact
 bridges, segment bytes and all block ratios. See the
 [frozen protocol](docs/foreground-batching-protocol.md) for the decision rule
 and interpretation of small per-merchant tails.
+
+### Foreground latency during repeated settlement exports
+
+Build the service JAR, install the audit requirements, and run
+`PG_BIN=/path/to/postgresql/bin bash scripts/postgres-drill.sh --sustained-export`.
+The command runs eight real PostgreSQL-backed workload arms across two service
+instances. Each treatment publishes eight snapshots while four foreground
+workers capture payments. Independent controls use the same elapsed-time
+windows during analysis. Inspect `comparisons` for the matched request counts,
+duty cycle and supported latency estimates. The CI artifact `sustained-export`
+retains the individual HTTP request intervals, verified statement digests and
+publication measurements. [Study protocol](docs/sustained-export-protocol.md)
