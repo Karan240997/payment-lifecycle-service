@@ -204,3 +204,23 @@ jobs:
           name: sustained-export
           path: sustained-export.json
           if-no-files-found: error
+  request-start:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -q -DskipTests package
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/window-env"
+          "$RUNNER_TEMP/window-env/bin/pip" install -r requirements-audit.txt
+          "$RUNNER_TEMP/window-env/bin/python" -m unittest discover -s scripts -p test_request_start.py -v
+          PATH="$RUNNER_TEMP/window-env/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --request-start > request-start.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: request-start
+          path: request-start.json
+          if-no-files-found: error

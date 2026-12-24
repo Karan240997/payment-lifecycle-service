@@ -849,3 +849,14 @@ windows during analysis. Inspect `comparisons` for the matched request counts,
 duty cycle and supported latency estimates. The CI artifact `sustained-export`
 retains the individual HTTP request intervals, verified statement digests and
 publication measurements. [Study protocol](docs/sustained-export-protocol.md)
+
+### Which requests start inside a settlement export?
+
+Run `PG_BIN=/path/to/postgresql/bin bash scripts/postgres-drill.sh --request-start`
+after the usual build and audit setup. An independent eight-export pilot calibrates
+a back-to-back publication count. Four matched blocks compare requests starting
+inside pin-to-publication intervals with requests overlapping those intervals in
+a fixed 300 ms horizon. Each raw record includes the per-merchant counts, request
+membership, duration, duty and counts outside each group (whole minus group).
+[Protocol](docs/request-start-protocol.md). GitHub Actions archives the raw JSON
+as `request-start`.
