@@ -54,7 +54,7 @@ def verified_rows(folder, required, allowed):
     return rows
 
 
-def arm(root, pg, ports, block, active):
+def arm(root, pg, ports, block, active, *, exports=8, spacing_ms=25):
     tag = f"w{block}-{int(active)}"
     busy, peer = tag+"-busy", tag+"-peer"
     pg.execute("INSERT INTO merchants(id) VALUES (%s),(%s)", (busy,peer))
@@ -73,8 +73,8 @@ def arm(root, pg, ports, block, active):
         tasks = [pool.submit(worker, lane) for lane in range(4)]
         barrier.wait()
         if active:
-            for index in range(8):
-                sleep(max(0, (origin[0] + index*25_000_000 - perf_counter_ns())/1e9))
+            for index in range(exports):
+                sleep(max(0, (origin[0] + index*spacing_ms*1_000_000 - perf_counter_ns())/1e9))
                 generation = f"snapshot-{index}"
                 pinned = []
                 before = perf_counter_ns()
