@@ -860,3 +860,13 @@ a fixed 300 ms horizon. Each raw record includes the per-merchant counts, reques
 membership, duration, duty and counts outside each group (whole minus group).
 [Protocol](docs/request-start-protocol.md). GitHub Actions archives the raw JSON
 as `request-start`.
+
+### Size the observation window from an independent arrival-rate pilot
+
+Run `PG_BIN=/path/to/postgresql/bin bash scripts/postgres-drill.sh --arrival-rate`
+after building the JAR and installing the audit dependencies. Calibration measures
+foreground start rates on separate merchants and export duty on 16 snapshots.
+Four fresh matched blocks use the resulting fixed horizon, capture count and
+export count. Compare predicted and realized block support, whole-arm latency,
+start-window latency and per-merchant counts in the `arrival-rate` CI artifact.
+[Protocol](docs/arrival-rate-protocol.md)
