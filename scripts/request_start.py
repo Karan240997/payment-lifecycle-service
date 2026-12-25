@@ -21,12 +21,12 @@ def calibrate(windows):
     return duration, max(8, min(64, math.ceil(HORIZON / duration)))
 
 
-def classify(samples, windows):
+def classify(samples, windows, horizon=HORIZON):
     membership = {}
     for sample in samples:
         start, end = sample["start_ms"], sample["end_ms"]
         groups = []
-        if 0 <= start < HORIZON:
+        if 0 <= start < horizon:
             groups.append("horizon")
             if any(a <= start < b for a,b in windows):
                 groups.append("start")
@@ -45,18 +45,18 @@ def classify(samples, windows):
         s for s in samples if s["event"]["merchant"] == t]) for t in tenants}, membership=membership)
 
 
-def compare_windows(treatment, control):
-    windows = [(w["start_ms"], min(w["end_ms"], HORIZON)) for w in treatment["exports"]
-               if w["start_ms"] < HORIZON]
-    summaries = [classify(a["samples"], windows) for a in (treatment, control)]
-    spans = [max(s["end_ms"] for s in a["samples"]) >= HORIZON for a in (treatment, control)]
+def compare_windows(treatment, control, horizon=HORIZON):
+    windows = [(w["start_ms"], min(w["end_ms"], horizon)) for w in treatment["exports"]
+               if w["start_ms"] < horizon]
+    summaries = [classify(a["samples"], windows, horizon) for a in (treatment, control)]
+    spans = [max(s["end_ms"] for s in a["samples"]) >= horizon for a in (treatment, control)]
     ratios = {}
     if all(spans):
         for key in ("whole", "horizon", "start", "intersection"):
             on, off = [s["all"][key] for s in summaries]
             ratios[key] = {p: on[p]/off[p] for p in ("p50","p95","p99") if p in on and p in off}
-    return dict(block=treatment["block"], horizon_ms=HORIZON, spans_horizon=spans,
-                windows=windows, duty=sum(b-a for a,b in windows)/HORIZON,
+    return dict(block=treatment["block"], horizon_ms=horizon, spans_horizon=spans,
+                windows=windows, duty=sum(b-a for a,b in windows)/horizon,
                 treatment=summaries[0], control=summaries[1], ratios=ratios)
 
 

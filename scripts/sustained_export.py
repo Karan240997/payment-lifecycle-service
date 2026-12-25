@@ -54,19 +54,19 @@ def verified_rows(folder, required, allowed):
     return rows
 
 
-def arm(root, pg, ports, block, active, *, exports=8, spacing_ms=25):
+def arm(root, pg, ports, block, active, *, exports=8, spacing_ms=25, lane_size=64):
     tag = f"w{block}-{int(active)}"
     busy, peer = tag+"-busy", tag+"-peer"
     pg.execute("INSERT INTO merchants(id) VALUES (%s),(%s)", (busy,peer))
     seeds = {tenant: [operation(ports[i%2],tenant,i,"authorize")[0] for i in range(n)]
-             for tenant, n in ((busy,192),(peer,64))}
+             for tenant, n in ((busy,3*lane_size),(peer,lane_size))}
     origin = []
     barrier = Barrier(5, action=lambda: origin.append(perf_counter_ns()), timeout=30)
     def worker(lane):
         barrier.wait()
         tenant = peer if lane == 3 else busy
-        return [operation(ports[(lane+j)%2], tenant, j if lane == 3 else lane*64+j, "capture")
-                for j in range(64)]
+        return [operation(ports[(lane+j)%2], tenant, j if lane == 3 else lane*lane_size+j, "capture")
+                for j in range(lane_size)]
 
     windows = []
     with ThreadPoolExecutor(4) as pool:
