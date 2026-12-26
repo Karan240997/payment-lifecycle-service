@@ -870,3 +870,12 @@ Four fresh matched blocks use the resulting fixed horizon, capture count and
 export count. Compare predicted and realized block support, whole-arm latency,
 start-window latency and per-merchant counts in the `arrival-rate` CI artifact.
 [Protocol](docs/arrival-rate-protocol.md)
+
+### Does replenishing each merchant sustain the observation window?
+
+Run `PG_BIN=/path/to/postgresql/bin bash scripts/postgres-drill.sh --duration-control`
+after the normal build and audit setup. The fixed and duration-controlled arms use
+two workers per merchant with IDs authorized before timing. The raw CI artifact
+records lane caps, starts and completions per second, merchant-level support,
+and window and whole-arm p95 for each matched pair.
+[Protocol](docs/duration-control-protocol.md)
