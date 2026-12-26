@@ -54,19 +54,25 @@ def verified_rows(folder, required, allowed):
     return rows
 
 
-def arm(root, pg, ports, block, active, *, exports=8, spacing_ms=25, lane_size=64):
+def arm(root, pg, ports, block, active, *, exports=8, spacing_ms=25, lane_size=64, workload=None):
     tag = f"w{block}-{int(active)}"
     busy, peer = tag+"-busy", tag+"-peer"
     pg.execute("INSERT INTO merchants(id) VALUES (%s),(%s)", (busy,peer))
+    busy_lanes = 3 if workload is None else 2
     seeds = {tenant: [operation(ports[i%2],tenant,i,"authorize")[0] for i in range(n)]
-             for tenant, n in ((busy,3*lane_size),(peer,lane_size))}
+             for tenant, n in ((busy,busy_lanes*lane_size),(peer,(4-busy_lanes)*lane_size))}
     origin = []
     barrier = Barrier(5, action=lambda: origin.append(perf_counter_ns()), timeout=30)
     def worker(lane):
         barrier.wait()
-        tenant = peer if lane == 3 else busy
-        return [operation(ports[(lane+j)%2], tenant, j if lane == 3 else lane*lane_size+j, "capture")
-                for j in range(lane_size)]
+        merchant = busy if lane < busy_lanes else peer
+        first = (lane if lane < busy_lanes else lane - busy_lanes) * lane_size
+        def capture(j):
+            return operation(ports[(lane+j)%2], merchant, first+j, "capture")
+        if workload is None:
+            return [capture(j) for j in range(lane_size)]
+        return workload.drive(lane, merchant, origin[0], capture)
+
 
     windows = []
     with ThreadPoolExecutor(4) as pool:
@@ -75,6 +81,8 @@ def arm(root, pg, ports, block, active, *, exports=8, spacing_ms=25, lane_size=6
         if active:
             for index in range(exports):
                 sleep(max(0, (origin[0] + index*spacing_ms*1_000_000 - perf_counter_ns())/1e9))
+                if workload is not None and workload.expired(origin[0]):
+                    break
                 generation = f"snapshot-{index}"
                 pinned = []
                 before = perf_counter_ns()

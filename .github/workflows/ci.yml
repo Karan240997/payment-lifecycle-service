@@ -244,3 +244,29 @@ jobs:
           name: arrival-rate
           path: arrival-rate.json
           if-no-files-found: error
+
+  duration-control:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -q -DskipTests package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: duration-control-service
+          path: target/payment-lifecycle-service-0.1.0.jar
+          if-no-files-found: error
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/window-env"
+          "$RUNNER_TEMP/window-env/bin/pip" install -r requirements-audit.txt
+          "$RUNNER_TEMP/window-env/bin/python" -m unittest discover -s scripts -p test_duration_control.py -v
+          PATH="$RUNNER_TEMP/window-env/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --duration-control > duration-control.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: duration-control
+          path: duration-control.json
+          if-no-files-found: error
