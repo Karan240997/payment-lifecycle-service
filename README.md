@@ -879,3 +879,16 @@ two workers per merchant with IDs authorized before timing. The raw CI artifact
 records lane caps, starts and completions per second, merchant-level support,
 and window and whole-arm p95 for each matched pair.
 [Protocol](docs/duration-control-protocol.md)
+
+### What happens at a matched offered capture rate?
+
+Build the JAR, install the audit dependencies, and run
+`PG_BIN=/path/to/postgresql/bin bash scripts/postgres-drill.sh --fixed-offered-rate`.
+An independent two-second pilot chooses a common merchant rate. Four six-second
+arms alternate export/control order across two service instances. Each merchant
+has two staggered workers, one preauthorized payment per slot and no retry.
+A worker skips a slot after one lane interval of lateness or at the horizon.
+The JSON artifact records every deadline, skip, actual request timing and event
+ID, per-lane rates, both closes, and intermediate export checks. Merchant p95
+comparisons require 40 exposed starts on each side and both lanes covering their
+first and last scheduled slots. See issue #58 for the prespecified pilot rule.
