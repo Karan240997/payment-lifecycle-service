@@ -1,6 +1,7 @@
 """Measure settlement export interference under matched per-merchant arrival schedules."""
 import json
 import os
+import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns, sleep
@@ -8,6 +9,7 @@ from time import perf_counter_ns, sleep
 import psycopg
 
 from duration_control import HORIZON_MS, POOL_SIZE, Workload, merchant_summary
+from export_budget import PILOT_EXPORTS, forecast, realized
 from request_start import compare_windows
 from sustained_export import arm
 from two_instance import require, service
@@ -70,9 +72,11 @@ class ScheduledWork:
         return calls
 
 
-def run():
+def run(calibrate_exports=False):
     require(os.getenv("PROJECTION_DISPOSABLE") == "1", "use a disposable database")
     arms, comparisons = [], []
+    exposure = {}
+    budget = 512
     with TemporaryDirectory() as tmp, psycopg.connect(autocommit=True, client_encoding="UTF8") as pg:
         root = Path(tmp)
         with service(root, "rate-a") as (a, _), service(root, "rate-b") as (b, _):
@@ -80,11 +84,19 @@ def run():
             calibration = arm(root, pg, (a,b), "rate-pilot", False, lane_size=POOL_SIZE, workload=pilot)
             calibration["lanes"] = pilot.lanes
             rate = select_rate(pilot.lanes)
+            if calibrate_exports:
+                work = ScheduledWork(rate)
+                export_pilot = arm(root, pg, (a,b), "export-pilot", True, exports=PILOT_EXPORTS,
+                                   spacing_ms=0, lane_size=SECONDS*rate//2, workload=work)
+                export_pilot["lanes"] = work.lanes
+                plan = forecast(export_pilot, SECONDS)
+                budget = plan["budget"]
+                exposure = dict(export_pilot=export_pilot, forecast=plan)
             for block, order in enumerate(((False, True), (True, False))):
                 pair = {}
                 for active in order:
                     work = ScheduledWork(rate)
-                    item = arm(root, pg, (a,b), f"rate-{block}", active, exports=512, spacing_ms=0,
+                    item = arm(root, pg, (a,b), f"rate-{block}", active, exports=budget, spacing_ms=0,
                                lane_size=SECONDS*rate//2, workload=work)
                     item["lanes"] = work.lanes
                     for lane in work.lanes:
@@ -94,10 +106,14 @@ def run():
                     pair[active] = item
                 result = compare_windows(pair[True], pair[False], SECONDS * 1000)
                 result["merchants"] = {role: merchant_summary(pair, result, role) for role in ("busy", "peer")}
+                if calibrate_exports:
+                    result["exposure"] = realized(plan, pair[True], result)
                 comparisons.append(result)
     return dict(seconds=SECONDS, offered_per_merchant_per_second=rate, pilot=calibration,
-                arms=arms, comparisons=comparisons)
+                arms=arms, comparisons=comparisons, **exposure)
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), separators=(",", ":")))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--calibrate-exports", action="store_true")
+    print(json.dumps(run(parser.parse_args().calibrate_exports), separators=(",", ":")))
