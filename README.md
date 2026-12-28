@@ -892,3 +892,14 @@ The JSON artifact records every deadline, skip, actual request timing and event
 ID, per-lane rates, both closes, and intermediate export checks. Merchant p95
 comparisons require 40 exposed starts on each side and both lanes covering their
 first and last scheduled slots. See issue #58 for the prespecified pilot rule.
+
+### Can the export train cover the scheduled horizon?
+
+Run `PG_BIN=/path/to/postgresql/bin bash scripts/postgres-drill.sh --export-budget`
+after the usual build and Python dependency setup. A separate 32-export pilot
+at the calibrated foreground rate estimates mean export cycle time and pinned
+snapshot duty. Two fresh paired trials use a budget of 1.5 times the estimated
+six-second export count, bounded to 32–2,048. The `export-budget` CI artifact
+contains both pilots, raw slots, reconciled snapshots, forecast and observed
+merchant support, and flags for early exhaustion. The end of the export train
+and the fraction of time inside snapshot windows are separate measurements.

@@ -291,3 +291,12 @@ jobs:
           name: fixed-offered-rate
           path: fixed-offered-rate.json
           if-no-files-found: error
+      - name: Run matched trials with an independent export budget pilot
+        run: |
+          "$RUNNER_TEMP/window-env/bin/python" -m unittest discover -s scripts -p test_export_budget.py -v
+          PATH="$RUNNER_TEMP/window-env/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --export-budget > export-budget.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: export-budget
+          path: export-budget.json
+          if-no-files-found: error
