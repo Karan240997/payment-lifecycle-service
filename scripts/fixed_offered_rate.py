@@ -72,6 +72,18 @@ class ScheduledWork:
         return calls
 
 
+def scheduled_arm(root, pg, ports, block, active, rate, budget):
+    work = ScheduledWork(rate)
+    lane_size = SECONDS * rate // 2
+    item = arm(root, pg, ports, block, active, exports=budget, spacing_ms=0,
+               lane_size=lane_size, workload=work)
+    item["lanes"] = work.lanes
+    for lane in work.lanes:
+        require(lane["submitted"] + lane["skipped"] == lane_size, "slot accounting")
+    require(sum(lane["completed"] for lane in work.lanes) == len(item["samples"]), "capture accounting")
+    return item
+
+
 def run(calibrate_exports=False):
     require(os.getenv("PROJECTION_DISPOSABLE") == "1", "use a disposable database")
     arms, comparisons = [], []
@@ -95,13 +107,7 @@ def run(calibrate_exports=False):
             for block, order in enumerate(((False, True), (True, False))):
                 pair = {}
                 for active in order:
-                    work = ScheduledWork(rate)
-                    item = arm(root, pg, (a,b), f"rate-{block}", active, exports=budget, spacing_ms=0,
-                               lane_size=SECONDS*rate//2, workload=work)
-                    item["lanes"] = work.lanes
-                    for lane in work.lanes:
-                        require(lane["submitted"] + lane["skipped"] == SECONDS*rate//2, "slot accounting")
-                    require(sum(l["completed"] for l in work.lanes) == len(item["samples"]), "capture accounting")
+                    item = scheduled_arm(root, pg, (a,b), f"rate-{block}", active, rate, budget)
                     arms.append(item)
                     pair[active] = item
                 result = compare_windows(pair[True], pair[False], SECONDS * 1000)

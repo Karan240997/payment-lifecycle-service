@@ -18,6 +18,7 @@ case "${1:-}" in
   --duration-control) export PROJECTION_DISPOSABLE=1 PAYMENTS_LOCK_MODE=MERCHANT; runner=scripts/duration_control.py ;;
   --fixed-offered-rate) export PROJECTION_DISPOSABLE=1 PAYMENTS_LOCK_MODE=MERCHANT; runner=scripts/fixed_offered_rate.py ;;
   --export-budget) export PROJECTION_DISPOSABLE=1 PAYMENTS_LOCK_MODE=MERCHANT; runner=scripts/fixed_offered_rate.py; runner_args=(--calibrate-exports) ;;
+  --held-out-rates) export PROJECTION_DISPOSABLE=1 PAYMENTS_LOCK_MODE=MERCHANT; runner=scripts/held_out_rates.py ;;
   --arrival-rate) export PROJECTION_DISPOSABLE=1 PAYMENTS_LOCK_MODE=MERCHANT; runner=scripts/arrival_rate.py ;;
   --request-start) export PROJECTION_DISPOSABLE=1 PAYMENTS_LOCK_MODE=MERCHANT; runner=scripts/request_start.py ;;
   --sustained-export) export PROJECTION_DISPOSABLE=1 PAYMENTS_LOCK_MODE=MERCHANT; runner=scripts/sustained_export.py ;;
@@ -31,7 +32,7 @@ case "${1:-}" in
   --relay-leases) export RELAY_DRILL_DISPOSABLE=1 PAYMENTS_LOCK_MODE=PAYMENT; runner=scripts/relay_leases.py ;;
   --relay-recovery) export RELAY_DRILL_DISPOSABLE=1 PAYMENTS_LOCK_MODE=PAYMENT; runner=scripts/relay_recovery.py ;;
   --two-instance) runner=scripts/two_instance.py ;;
-  *) echo "Usage: $0 [--two-instance|--receipt-drift|--reconcile-finalized|--reconcile-ledger|--reconcile-counters|--reconcile-authorizations|--audit-snapshot|--audit-export|--audit-stall|--audit-publish|--audit-generation|--relay-recovery|--relay-leases|--relay-slow-sink|--settlement-projection|--settlement-export|--settlement-bridge|--three-statements|--export-foreground|--export-batching|--sustained-export|--request-start|--arrival-rate|--duration-control|--fixed-offered-rate|--export-budget]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [--two-instance|--receipt-drift|--reconcile-finalized|--reconcile-ledger|--reconcile-counters|--reconcile-authorizations|--audit-snapshot|--audit-export|--audit-stall|--audit-publish|--audit-generation|--relay-recovery|--relay-leases|--relay-slow-sink|--settlement-projection|--settlement-export|--settlement-bridge|--three-statements|--export-foreground|--export-batching|--sustained-export|--request-start|--arrival-rate|--duration-control|--fixed-offered-rate|--export-budget|--held-out-rates]" >&2; exit 2 ;;
 esac
 BIN="${PG_BIN:-$(pg_config --bindir)}"
 DIR=$(mktemp -d)
