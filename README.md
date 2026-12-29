@@ -903,3 +903,14 @@ six-second export count, bounded to 32–2,048. The `export-budget` CI artifact
 contains both pilots, raw slots, reconciled snapshots, forecast and observed
 merchant support, and flags for early exhaustion. The end of the export train
 and the fraction of time inside snapshot windows are separate measurements.
+
+### Do support forecasts transfer across merchant loads?
+
+Run `PG_BIN=/path/to/postgresql/bin bash scripts/postgres-drill.sh --held-out-rates`
+after building the service and installing the audit dependencies. One rate pilot
+sets low, baseline and high arrival schedules. Each has its own 32-export pilot.
+All three budgets and forecasts are frozen before six held-out paired blocks.
+The second round reverses profile and arm order. In the `held-out-rates` CI
+artifact, each merchant's `checks` include observed minus predicted starts,
+count and lane-boundary eligibility, missed boundary slots, and observed rates.
+The same artifact retains the source slots, snapshots and verified closes.
