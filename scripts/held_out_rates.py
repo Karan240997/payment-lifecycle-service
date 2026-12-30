@@ -42,6 +42,19 @@ def merchant_diagnostics(pair, role, expected, summary, rate):
     return dict(forecast_starts=expected, arms=arms, eligible="start" in summary["ratios"])
 
 
+def measure_block(root, pg, ports, block, arm_order, rate, plan):
+    pair = {active: scheduled_arm(root, pg, ports, block, active, rate, plan["budget"])
+            for active in arm_order}
+    result = compare_windows(pair[True], pair[False], SECONDS * 1000)
+    result["merchants"] = {role: merchant_summary(pair, result, role)
+                           for role in ("busy", "peer")}
+    checks = {role: merchant_diagnostics(pair, role, plan["merchants"][role]["expected_starts"],
+                                         summary, rate)
+              for role, summary in result["merchants"].items()}
+    return dict(block=block, arms=list(pair.values()), comparison=result,
+                                  exposure=realized(plan, pair[True], result), checks=checks)
+
+
 def run():
     require(os.getenv("PROJECTION_DISPOSABLE") == "1", "use a disposable database")
     with TemporaryDirectory() as tmp, psycopg.connect(autocommit=True, client_encoding="UTF8") as pg:
@@ -61,16 +74,7 @@ def run():
                     rate, plan = profile["rate"], profile["plan"]
                     block = f"held-{index}-{name}"
                     arm_order = (False, True) if index == 0 else (True, False)
-                    pair = {active: scheduled_arm(root, pg, ports, block, active, rate, plan["budget"])
-                            for active in arm_order}
-                    result = compare_windows(pair[True], pair[False], SECONDS * 1000)
-                    result["merchants"] = {role: merchant_summary(pair, result, role)
-                                           for role in ("busy", "peer")}
-                    checks = {role: merchant_diagnostics(pair, role, plan["merchants"][role]["expected_starts"],
-                                                         summary, rate)
-                              for role, summary in result["merchants"].items()}
-                    profile["blocks"].append(dict(block=block, arms=list(pair.values()), comparison=result,
-                                                  exposure=realized(plan, pair[True], result), checks=checks))
+                    profile["blocks"].append(measure_block(root, pg, ports, block, arm_order, rate, plan))
     return dict(seconds=SECONDS, rate_pilot=calibration, profiles=profiles)
 
 
