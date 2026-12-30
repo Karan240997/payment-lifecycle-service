@@ -914,3 +914,14 @@ The second round reverses profile and arm order. In the `held-out-rates` CI
 artifact, each merchant's `checks` include observed minus predicted starts,
 count and lane-boundary eligibility, missed boundary slots, and observed rates.
 The same artifact retains the source slots, snapshots and verified closes.
+
+### How reliable is a forecast near 40 exposed starts?
+
+Run `PG_BIN=/path/to/postgresql/bin bash scripts/postgres-drill.sh --threshold-rates`
+after the usual service build and Python dependency setup. A separate 32-export
+pilot at 16 starts/s per merchant sets the export budget and estimates exposure
+over an even grid of offered rates. Two adjacent rates bracket the exported
+merchant's predicted 40-start cutoff when the grid permits. Four paired blocks
+per rate alternate arm order on fresh merchants. The `threshold-rates` artifact
+retains every candidate forecast, merchant offsets, raw observations, slot misses,
+and confusion counts for both the count gate and final latency eligibility.
