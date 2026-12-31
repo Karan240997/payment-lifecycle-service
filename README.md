@@ -925,3 +925,14 @@ merchant's predicted 40-start cutoff when the grid permits. Four paired blocks
 per rate alternate arm order on fresh merchants. The `threshold-rates` artifact
 retains every candidate forecast, merchant offsets, raw observations, slot misses,
 and confusion counts for both the count gate and final latency eligibility.
+
+### When should a 40-start forecast abstain?
+
+Run `PG_BIN=/path/to/postgresql/bin bash scripts/postgres-drill.sh --pilot-band`
+after building the service and installing the audit dependencies. Three fresh
+six-second pilots estimate the count at each held-out offered rate. Pilot one
+fixes the point forecast, rates and export budget. The range rule abstains
+when pilots disagree on eligibility. The `pilot-band` artifact retains the
+three pilot records, frozen predictions, raw trial arms and separate count-only
+and boundary-aware decisions. Its scores give coverage, conditional accuracy
+and correct predictions across all pairs, including abstentions in the denominator.
