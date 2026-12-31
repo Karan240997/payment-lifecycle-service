@@ -1,4 +1,5 @@
 """Test merchant eligibility forecasts on both sides of the 40-start gate."""
+import argparse
 import json
 import os
 from math import floor
@@ -11,6 +12,7 @@ from export_budget import PILOT_EXPORTS, forecast
 from fixed_offered_rate import SECONDS, scheduled_arm
 from held_out_rates import measure_block
 from two_instance import require, service
+from pilot_band import predictions, score
 
 PILOT_RATE = 16
 CUTOFF = 40
@@ -50,14 +52,30 @@ def confusion(profiles):
             for key, m in matrices.items()}
 
 
-def run():
+def run(repeat_pilots=False):
     require(os.getenv("PROJECTION_DISPOSABLE") == "1", "use a disposable database")
     with TemporaryDirectory() as tmp, psycopg.connect(autocommit=True, client_encoding="UTF8") as pg:
         root = Path(tmp)
         with service(root, "threshold-a") as (a, _), service(root, "threshold-b") as (b, _):
             ports = (a, b)
             pilot = scheduled_arm(root, pg, ports, "threshold-pilot", True, PILOT_RATE, PILOT_EXPORTS)
-            grid, bracketed, profiles = freeze(forecast(pilot, SECONDS))
+            first_plan = forecast(pilot, SECONDS)
+            grid, bracketed, profiles = freeze(first_plan)
+            additional_pilots = []
+            if repeat_pilots:
+                plans = [first_plan]
+                for index in (2, 3):
+                    extra = scheduled_arm(root, pg, ports, f"threshold-pilot-{index}", True,
+                                          PILOT_RATE, PILOT_EXPORTS)
+                    additional_pilots.append(extra)
+                    plans.append(forecast(extra, SECONDS))
+                for profile in profiles.values():
+                    profile["predictions"] = {}
+                    for role, merchant in profile["plan"]["merchants"].items():
+                        values = predictions(plans, first_plan["budget"], profile["rate"],
+                                             PILOT_RATE, SECONDS, role, CUTOFF)
+                        require(values["counts"][0] == merchant["expected_starts"], "point forecast drift")
+                        profile["predictions"][role] = values
             for round_index in range(ROUNDS):
                 reverse = round_index % 2 == 1
                 arm_order = (True, False) if reverse else (False, True)
@@ -67,9 +85,14 @@ def run():
                     with TemporaryDirectory(dir=root) as trial:
                         p["blocks"].append(measure_block(Path(trial), pg, ports, tag, arm_order,
                                                          p["rate"], p["plan"]))
-    return dict(seconds=SECONDS, rounds=ROUNDS, cutoff=CUTOFF, pilot_rate=PILOT_RATE, pilot=pilot,
+    result = dict(seconds=SECONDS, rounds=ROUNDS, cutoff=CUTOFF, pilot_rate=PILOT_RATE, pilot=pilot,
                 bracketed=bracketed, grid=grid, profiles=profiles, agreement=confusion(profiles))
+    if repeat_pilots:
+        result.update(additional_pilots=additional_pilots, pilot_plans=plans, comparison=score(profiles))
+    return result
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), separators=(",", ":")))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repeat-pilots", action="store_true")
+    print(json.dumps(run(parser.parse_args().repeat_pilots), separators=(",", ":")))
