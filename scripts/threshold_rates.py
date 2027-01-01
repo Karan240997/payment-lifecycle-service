@@ -88,7 +88,7 @@ def run(repeat_pilots=False):
     result = dict(seconds=SECONDS, rounds=ROUNDS, cutoff=CUTOFF, pilot_rate=PILOT_RATE, pilot=pilot,
                 bracketed=bracketed, grid=grid, profiles=profiles, agreement=confusion(profiles))
     if repeat_pilots:
-        result.update(additional_pilots=additional_pilots, pilot_plans=plans, comparison=score(profiles))
+        result.update(additional_pilots=additional_pilots, pilot_plans=plans, comparison=score(profiles, CUTOFF))
     return result
 
 

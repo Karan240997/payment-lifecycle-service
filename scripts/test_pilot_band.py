@@ -1,6 +1,6 @@
 import unittest
 
-from pilot_band import metrics, predictions
+from pilot_band import buffered_decision, metrics, predictions, score
 
 
 def plan(duty, cycle=10):
@@ -30,3 +30,24 @@ class BandTests(unittest.TestCase):
         row = metrics([(None,True)])
         self.assertIsNone(row["conditional_accuracy"])
         self.assertEqual((row["abstained"],row["all_pair_accuracy"]), (1,0))
+
+    def test_inclusive_buffer_and_split_votes(self):
+        for count in (38, 40, 42):
+            self.assertIsNone(buffered_decision([count]*3, 40))
+        self.assertTrue(buffered_decision([43, 46, 49], 40))
+        self.assertFalse(buffered_decision([33, 35, 37], 40))
+        self.assertIsNone(buffered_decision([35, 44, 45], 40))
+
+    def test_extra_abstentions_keep_boundary_failures_and_all_pair_denominator(self):
+        profile = {"predictions":{"busy":dict(point=True,band=True,counts=[40,42,44])}, "blocks":[]}
+        for index, boundary in enumerate((True, False)):
+            arm = dict(count_eligible=True, boundary_eligible=boundary)
+            check = dict(eligible=boundary, arms={"treatment":arm, "control":arm})
+            profile["blocks"].append(dict(block=index, checks={"busy":check}))
+        result = score({"upper":profile})
+        self.assertEqual(result["count_qualified_boundary_failures"],1)
+        self.assertEqual(result["extra_abstentions"],dict(total=2,correct_withheld=1,errors_withheld=1))
+        row = result["scores"]["final"]["buffered"]
+        self.assertEqual((row["positive"],row["negative"],row["abstained"],row["wrong"]), (0,0,2,0))
+        self.assertEqual(row["all_pair_accuracy"],0)
+        self.assertIsNone(row["conditional_accuracy"])

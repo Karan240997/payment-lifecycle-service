@@ -936,3 +936,11 @@ when pilots disagree on eligibility. The `pilot-band` artifact retains the
 three pilot records, frozen predictions, raw trial arms and separate count-only
 and boundary-aware decisions. Its scores give coverage, conditional accuracy
 and correct predictions across all pairs, including abstentions in the denominator.
+
+The same `--pilot-band` run also evaluates a preregistered two-start margin.
+The buffered rule predicts eligible only when all three counts exceed 42 and
+ineligible only when all three fall below 38. Otherwise it abstains. Read
+`comparison.scores.final` for positive, negative, wrong and abstained decisions
+on identical merchant pairs. `extra_abstentions` counts correct and incorrect
+range-rule decisions withheld by the buffer. The report separately counts
+pairs with sufficient observations that failed a lane-boundary check.
