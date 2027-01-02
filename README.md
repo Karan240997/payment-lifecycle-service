@@ -944,3 +944,17 @@ ineligible only when all three fall below 38. Otherwise it abstains. Read
 on identical merchant pairs. `extra_abstentions` counts correct and incorrect
 range-rule decisions withheld by the buffer. The report separately counts
 pairs with sufficient observations that failed a lane-boundary check.
+
+### Replay an archived eligibility report
+
+Extract `pilot-band.json` from the workflow artifact. Run
+`python3 scripts/replay_report.py pilot-band.json` using the Python standard
+library. Replay returns the input SHA-256, schema version and verified counts.
+It recomputes point and range decisions from pilot snapshots and scheduled
+requests. Version 2 also checks the two-start buffer. Unmarked historical
+reports are recognized by their model set. A mismatch exits nonzero.
+The verifier accepts one raw JSON file up to 32 MiB and the published six-second,
+four-round protocol. It checks decision consistency within the artifact;
+the live PostgreSQL drill performs the original settlement integrity checks.
+Run `python3 scripts/challenge_replay.py pilot-band.json` to repeat four
+isolated corruption regressions without modifying the artifact.
