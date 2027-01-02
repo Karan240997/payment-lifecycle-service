@@ -346,6 +346,15 @@ jobs:
           "$RUNNER_TEMP/window-env/bin/pip" install -r requirements-audit.txt
           "$RUNNER_TEMP/window-env/bin/python" -m unittest discover -s scripts -p test_pilot_band.py -v
           PATH="$RUNNER_TEMP/window-env/bin:$PATH" PG_BIN=/usr/lib/postgresql/16/bin bash scripts/postgres-drill.sh --pilot-band > pilot-band.json
+      - name: Replay raw merchant forecasts and challenge four corrupted reports
+        run: |
+          python3 scripts/replay_report.py pilot-band.json > decision-replay.json
+          python3 scripts/challenge_replay.py pilot-band.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decision-replay
+          path: decision-replay.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: pilot-band
